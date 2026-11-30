@@ -1,0 +1,365 @@
+import { useEffect, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
+import {
+  CheckCircle2,
+  Clock,
+  Download,
+  ExternalLink,
+  Loader2,
+  Receipt,
+  XCircle,
+} from 'lucide-react'
+import { downloadReceipt } from '@/api/endpoints/store'
+import { toApiError } from '@/api/errors'
+import { FormattedDate } from '@/components/FormattedDate'
+import { PageHeader } from '@/components/PageHeader'
+import { EmptyState, ErrorState } from '@/components/states'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import { formatMoney } from '@/lib/content'
+import { filenameFromDisposition, saveBlob } from '@/lib/download'
+import { cn } from '@/lib/utils'
+import { BackLink } from '@/features/student/StudentShell'
+import { cartActions } from './cart'
+import { useOrder, useOrders } from './hooks'
+
+const STATUS = {
+  pending: { label: 'Awaiting payment', className: 'bg-muted text-muted-foreground' },
+  processing: { label: 'Processing', className: 'bg-warning-soft text-warning' },
+  paid: { label: 'Paid', className: 'bg-success-soft text-success' },
+  failed: { label: 'Failed', className: 'bg-destructive/10 text-destructive' },
+  expired: { label: 'Expired', className: 'bg-muted text-muted-foreground' },
+  refunded: { label: 'Refunded', className: 'bg-muted text-muted-foreground' },
+  partially_refunded: { label: 'Partly refunded', className: 'bg-warning-soft text-warning' },
+}
+const HAS_RECEIPT = new Set(['paid', 'refunded', 'partially_refunded'])
+
+export function OrderStatusBadge({ status }) {
+  const s = STATUS[status] ?? { label: status, className: '' }
+  return (
+    <Badge variant="outline" className={cn('border-transparent', s.className)}>
+      {s.label}
+    </Badge>
+  )
+}
+
+function ReceiptButton({ order, variant = 'outline' }) {
+  const [busy, setBusy] = useState(false)
+  if (!HAS_RECEIPT.has(order.status)) return null
+  return (
+    <Button
+      variant={variant}
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true)
+        try {
+          const { blob, filename } = await downloadReceipt(order.id)
+          saveBlob(blob, filenameFromDisposition(filename, `receipt-${order.number}.pdf`))
+        } catch (error) {
+          toast.error(toApiError(error).message)
+        } finally {
+          setBusy(false)
+        }
+      }}
+    >
+      {busy ? (
+        <Loader2 className="animate-spin" aria-hidden="true" />
+      ) : (
+        <Download aria-hidden="true" />
+      )}
+      Download receipt
+    </Button>
+  )
+}
+
+/** Totals table shared by the order page and the success page. */
+function OrderSummary({ order }) {
+  const money = (v) => formatMoney(v, order.currency)
+  return (
+    <div className="rounded-xl border bg-card">
+      <ul className="divide-y">
+        {order.items.map((i) => (
+          <li
+            key={i.courseId}
+            className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
+          >
+            <span className="min-w-0 flex-1 wrap-anywhere">{i.title}</span>
+            <span className="text-right tabular-nums">
+              {i.discountMinor > 0 && (
+                <span className="mr-2 text-sm text-muted-foreground line-through">
+                  {money(i.unitAmountMinor)}
+                </span>
+              )}
+              {money(i.amountMinor)}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <dl className="grid gap-1.5 border-t px-4 py-3 text-sm">
+        <div className="flex justify-between">
+          <dt className="text-muted-foreground">Subtotal</dt>
+          <dd className="tabular-nums">{money(order.subtotalMinor)}</dd>
+        </div>
+        {order.discountMinor > 0 && (
+          <div className="flex justify-between">
+            <dt className="text-muted-foreground">
+              Discount{order.couponCode ? ` (${order.couponCode})` : ''}
+            </dt>
+            <dd className="tabular-nums">-{money(order.discountMinor)}</dd>
+          </div>
+        )}
+        {order.taxMinor > 0 && (
+          <div className="flex justify-between">
+            <dt className="text-muted-foreground">Tax</dt>
+            <dd className="tabular-nums">{money(order.taxMinor)}</dd>
+          </div>
+        )}
+        <div className="flex justify-between text-base font-semibold">
+          <dt>Total</dt>
+          <dd className="tabular-nums">{money(order.totalMinor)}</dd>
+        </div>
+        {order.refundedMinor > 0 && (
+          <div className="flex justify-between">
+            <dt className="text-muted-foreground">Refunded</dt>
+            <dd className="tabular-nums">-{money(order.refundedMinor)}</dd>
+          </div>
+        )}
+      </dl>
+    </div>
+  )
+}
+
+/** Where Stripe sends the student back after paying (`/checkout/success?order=`). */
+export function CheckoutSuccessPage() {
+  const [params] = useSearchParams()
+  const id = params.get('order')
+  const query = useOrder(id)
+  const queryClient = useQueryClient()
+  const order = query.data
+  const paid = order?.status === 'paid'
+
+  useEffect(() => {
+    if (!paid) return
+    cartActions.removeMany(order.items.map((i) => i.courseId))
+    cartActions.setCoupon('')
+    // New courses and the orders list.
+    queryClient.invalidateQueries({ queryKey: ['student'] })
+    queryClient.invalidateQueries({ queryKey: ['orders'], exact: true })
+  }, [paid, order, queryClient])
+
+  if (!id) {
+    return <ErrorState error={new Error('No order to show')} title="Order not found" />
+  }
+  if (query.isPending) {
+    return <Waiting title="Confirming your payment…" text="This usually takes a few seconds." />
+  }
+  if (query.isError) {
+    return <ErrorState error={query.error} onRetry={() => query.refetch()} />
+  }
+
+  if (order.status === 'pending' || order.status === 'processing') {
+    const gaveUp = !query.isFetching && query.dataUpdateCount >= 40
+    return (
+      <Waiting
+        title={
+          order.status === 'processing'
+            ? 'Your payment is being processed'
+            : 'Confirming your payment…'
+        }
+        text={
+          order.status === 'processing' || gaveUp
+            ? 'Some payment methods take a little longer. We’ll email you as soon as it’s confirmed, and your courses will appear under My courses.'
+            : 'This usually takes a few seconds. Please don’t close this page.'
+        }
+        spinning={!gaveUp && order.status === 'pending'}
+      >
+        <Button asChild variant="outline">
+          <Link to={`/orders/${order.id}`}>View order</Link>
+        </Button>
+      </Waiting>
+    )
+  }
+
+  if (!paid) {
+    return (
+      <div className="mx-auto grid max-w-xl justify-items-center gap-3 py-10 text-center">
+        <XCircle className="size-12 text-destructive" aria-hidden="true" />
+        <h1 className="text-2xl font-semibold">The payment didn’t go through</h1>
+        <p className="text-muted-foreground">
+          {order.failureReason ?? 'Nothing was charged.'} Your cart is still saved, so you can try
+          again.
+        </p>
+        <Button asChild>
+          <Link to="/cart">Back to cart</Link>
+        </Button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="mx-auto grid max-w-2xl gap-6">
+      <div className="grid justify-items-center gap-2 pt-4 text-center" role="status">
+        <CheckCircle2 className="size-12 text-success" aria-hidden="true" />
+        <h1 className="text-2xl font-semibold">You’re enrolled!</h1>
+        <p className="text-muted-foreground">
+          Order {order.number} is complete. A confirmation email is on its way.
+        </p>
+      </div>
+      <ul className="grid gap-2">
+        {order.items.map((i) => (
+          <li
+            key={i.courseId}
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4"
+          >
+            <span className="min-w-0 flex-1 font-medium wrap-anywhere">{i.title}</span>
+            <Button asChild>
+              <Link to={`/courses/${i.courseId}`}>Start learning</Link>
+            </Button>
+          </li>
+        ))}
+      </ul>
+      <OrderSummary order={order} />
+      <div className="flex flex-wrap gap-2">
+        <ReceiptButton order={order} />
+        <Button asChild variant="ghost">
+          <Link to="/orders">All orders</Link>
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+function Waiting({ title, text, spinning = true, children }) {
+  return (
+    <div
+      className="mx-auto grid max-w-xl justify-items-center gap-3 py-10 text-center"
+      role="status"
+    >
+      {spinning ? (
+        <Loader2 className="size-10 animate-spin text-primary" aria-hidden="true" />
+      ) : (
+        <Clock className="size-10 text-warning" aria-hidden="true" />
+      )}
+      <h1 className="text-2xl font-semibold">{title}</h1>
+      <p className="text-muted-foreground">{text}</p>
+      {children}
+    </div>
+  )
+}
+
+/** Purchase history (`/orders`). */
+export function OrdersPage() {
+  const query = useOrders()
+  const orders = query.data?.data ?? []
+  return (
+    <div className="grid gap-4">
+      <PageHeader title="Orders" description="Your course purchases and receipts." />
+      {query.isPending ? (
+        <div className="grid gap-3" aria-busy="true">
+          <Skeleton className="h-20 w-full rounded-xl" />
+          <Skeleton className="h-20 w-full rounded-xl" />
+        </div>
+      ) : query.isError ? (
+        <ErrorState error={query.error} onRetry={() => query.refetch()} />
+      ) : orders.length === 0 ? (
+        <div className="rounded-xl border bg-card">
+          <EmptyState title="No orders yet" description="Courses you buy will appear here.">
+            <Button asChild className="mt-2">
+              <Link to="/explore">Explore courses</Link>
+            </Button>
+          </EmptyState>
+        </div>
+      ) : (
+        <ul className="grid gap-3">
+          {orders.map((o) => (
+            <li key={o.id}>
+              <Link
+                to={`/orders/${o.id}`}
+                className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border bg-card p-4 transition-colors hover:bg-accent/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+              >
+                <Receipt className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <span className="grid min-w-0 flex-[1_1_14rem] gap-0.5">
+                  <span className="font-medium wrap-anywhere">
+                    {o.items.map((i) => i.title).join(', ')}
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    {o.number} ·{' '}
+                    <FormattedDate
+                      value={o.paidAt ?? o.createdAt}
+                      options={{ dateStyle: 'medium' }}
+                    />
+                  </span>
+                </span>
+                <OrderStatusBadge status={o.status} />
+                <span className="w-24 text-right font-heading font-semibold tabular-nums">
+                  {formatMoney(o.totalMinor, o.currency)}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+/** One order (`/orders/:orderId`). */
+export function OrderPage() {
+  const { orderId } = useParams()
+  const query = useOrder(orderId)
+  if (query.isPending) return <Skeleton className="h-64 w-full rounded-xl" aria-busy="true" />
+  if (query.isError) return <ErrorState error={query.error} onRetry={() => query.refetch()} />
+  const order = query.data
+  return (
+    <div className="grid max-w-3xl gap-4">
+      <BackLink to="/orders">Orders</BackLink>
+      <PageHeader
+        title={`Order ${order.number}`}
+        description={
+          <>
+            Placed <FormattedDate value={order.createdAt} />
+            {order.paidAt && (
+              <>
+                {' '}
+                · paid <FormattedDate value={order.paidAt} />
+              </>
+            )}
+          </>
+        }
+        actions={<OrderStatusBadge status={order.status} />}
+      />
+      {order.status === 'pending' && (
+        <p className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">
+          This order hasn’t been paid. If you left the payment page, add the courses to your cart
+          again to buy them.
+        </p>
+      )}
+      <OrderSummary order={order} />
+      <div className="flex flex-wrap gap-2">
+        <ReceiptButton order={order} variant="default" />
+        {order.receiptUrl && (
+          <Button asChild variant="outline">
+            <a href={order.receiptUrl} target="_blank" rel="noopener noreferrer">
+              Card receipt from Stripe <ExternalLink aria-hidden="true" />
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          </Button>
+        )}
+      </div>
+      {order.status === 'paid' && (
+        <ul className="grid gap-2">
+          {order.items.map((i) => (
+            <li key={i.courseId}>
+              <Button asChild variant="link" className="h-auto p-0">
+                <Link to={`/courses/${i.courseId}`}>Go to {i.title}</Link>
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
