@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { FullPageLoader } from '@/components/FullPageLoader'
 import { BootErrorPage } from '@/features/errors/BootErrorPage'
@@ -10,7 +11,7 @@ export function RequireAuth() {
   const me = useMe()
   const location = useLocation()
 
-  if (status === 'loading') return <FullPageLoader label="Restoring your session…" />
+  if (status === 'loading') return <FullPageLoader label={t('Restoring your session…')} />
   if (status === 'error') return <BootErrorPage />
   if (status === 'anonymous') {
     const next = endReason === 'logout' ? null : location.pathname + location.search
@@ -27,7 +28,7 @@ export function RequireAuth() {
 export function RedirectIfAuthenticated({ children }) {
   const { status } = useAuth()
   const location = useLocation()
-  if (status === 'loading') return <FullPageLoader label="Restoring your session…" />
+  if (status === 'loading') return <FullPageLoader label={t('Restoring your session…')} />
   if (status === 'authenticated') {
     return <Navigate to={safeNext(new URLSearchParams(location.search).get('next'))} replace />
   }

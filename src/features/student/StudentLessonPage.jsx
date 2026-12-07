@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -66,18 +67,19 @@ function LessonVideo({ lesson, onSave }) {
       onEnded={() => save(true)}
     >
       <source src={lesson.video.url} type={lesson.video.mimeType} />
-      {lesson.captions.map((c) => (
-        <track
-          key={c.languageCode}
-          kind="captions"
-          src={c.asset.url}
-          srcLang={c.languageCode}
-          label={c.languageCode.toUpperCase()}
-        />
-      ))}
-      Your browser can’t play this video.{' '}
+      {t('{map} Your browser can’t play this video.', {
+        map: lesson.captions.map((c) => (
+          <track
+            key={c.languageCode}
+            kind="captions"
+            src={c.asset.url}
+            srcLang={c.languageCode}
+            label={c.languageCode.toUpperCase()}
+          />
+        )),
+      })}{' '}
       <a href={lesson.video.url} target="_blank" rel="noopener noreferrer">
-        Open it in a new tab
+        {t('Open it in a new tab')}
       </a>
       .
     </video>
@@ -111,7 +113,7 @@ export function StudentLessonPage() {
   if (query.isPending) {
     return (
       <StudentShell>
-        <div className="grid gap-4" aria-busy="true" aria-label="Loading lesson">
+        <div className="grid gap-4" aria-busy="true" aria-label={t('Loading lesson')}>
           <Skeleton className="h-6 w-40" />
           <Skeleton className="h-8 w-2/3" />
           <Skeleton className="aspect-video w-full" />
@@ -124,11 +126,11 @@ export function StudentLessonPage() {
     return (
       <StudentShell errors={[query.error]}>
         <BackLink to={forbidden ? '/courses' : coursePath}>
-          {forbidden ? 'My courses' : 'Course'}
+          {forbidden ? t('My courses') : t('Course')}
         </BackLink>
         <ErrorState
           error={query.error}
-          title={forbidden ? 'You can’t open this lesson' : 'Could not load the lesson'}
+          title={forbidden ? t('You can’t open this lesson') : t('Could not load the lesson')}
           onRetry={forbidden ? undefined : () => query.refetch()}
         />
       </StudentShell>
@@ -151,26 +153,28 @@ export function StudentLessonPage() {
           const justCompleted =
             result.lesson.progress.status === 'completed' && progress.status !== 'completed'
           if (result.certificateIssued) {
-            toast.success('You’ve earned a certificate! Find it on the course page.')
+            toast.success(t('You’ve earned a certificate! Find it on the course page.'))
           } else if (result.courseCompletedAt && justCompleted) {
-            toast.success('You’ve finished every lesson in this course!')
+            toast.success(t('You’ve finished every lesson in this course!'))
           } else if (justCompleted && (announce || lesson.type === 'video')) {
-            toast.success('Lesson complete')
+            toast.success(t('Lesson complete'))
           }
         },
         onError: (error) => {
-          if (announce) toast.error(toApiError(error).message)
+          if (announce) toast.error(t(toApiError(error).message))
         },
       },
     )
 
   return (
     <StudentShell>
-      <BackLink to={coursePath}>Course outline</BackLink>
+      <BackLink to={coursePath}>{t('Course outline')}</BackLink>
       <header className="grid gap-1">
         <p className="text-sm text-muted-foreground wrap-anywhere">
           {module.title} · {LESSON_TYPES[lesson.type] ?? lesson.type}
-          {lesson.estimatedMinutes ? ` · ${lesson.estimatedMinutes} min` : ''}
+          {lesson.estimatedMinutes
+            ? t(' · {estimatedMinutes} min', { estimatedMinutes: lesson.estimatedMinutes })
+            : ''}
         </p>
         <h1 className="text-2xl font-semibold wrap-anywhere">{lesson.title}</h1>
         <p
@@ -183,12 +187,12 @@ export function StudentLessonPage() {
         >
           {completed ? (
             <>
-              <CheckCircle2 className="size-4" aria-hidden="true" /> Completed
+              <CheckCircle2 className="size-4" aria-hidden="true" /> {t('Completed')}
             </>
           ) : lesson.type === 'video' && lesson.video ? (
-            'Watch at least 90% of the video to complete this lesson.'
+            t('Watch at least 90% of the video to complete this lesson.')
           ) : (
-            'Mark the lesson as complete when you’ve finished it.'
+            t('Mark the lesson as complete when you’ve finished it.')
           )}
         </p>
       </header>
@@ -200,7 +204,7 @@ export function StudentLessonPage() {
           <LessonVideo key={lesson.id} lesson={lesson} onSave={(body) => send(body)} />
         ) : (
           <p className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">
-            The video for this lesson isn’t available yet.
+            {t('The video for this lesson isn’t available yet.')}
           </p>
         ))}
 
@@ -213,19 +217,19 @@ export function StudentLessonPage() {
               aria-label={lesson.document.title || lesson.title}
               className="hidden h-[75vh] w-full rounded-lg border bg-card md:block"
             >
-              <p className="p-4 text-sm">Your browser can’t show the PDF here.</p>
+              <p className="p-4 text-sm">{t('Your browser can’t show the PDF here.')}</p>
             </object>
             <Button asChild variant="outline" className="w-full sm:w-fit">
               <a href={lesson.document.url} target="_blank" rel="noopener noreferrer">
-                <FileText aria-hidden="true" /> Open the PDF
+                <FileText aria-hidden="true" /> {t('Open the PDF')}
                 <ExternalLink aria-hidden="true" />
-                <span className="sr-only">(opens in a new tab)</span>
+                <span className="sr-only">{t('(opens in a new tab)')}</span>
               </a>
             </Button>
           </div>
         ) : (
           <p className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">
-            The document for this lesson isn’t available yet.
+            {t('The document for this lesson isn’t available yet.')}
           </p>
         ))}
 
@@ -238,7 +242,7 @@ export function StudentLessonPage() {
       {lesson.resources.length > 0 && (
         <section className="grid gap-2" aria-labelledby="resources">
           <h2 id="resources" className="text-base font-semibold">
-            Resources
+            {t('Resources')}
           </h2>
           <ul className="grid gap-2">
             {lesson.resources.map((r) => (
@@ -251,7 +255,7 @@ export function StudentLessonPage() {
                 >
                   <Download className="size-4 shrink-0 text-primary" aria-hidden="true" />
                   <span className="min-w-0 flex-1 wrap-anywhere">{r.title}</span>
-                  <span className="sr-only">(opens in a new tab)</span>
+                  <span className="sr-only">{t('(opens in a new tab)')}</span>
                 </a>
               </li>
             ))}
@@ -270,17 +274,17 @@ export function StudentLessonPage() {
           ) : (
             <CheckCircle2 aria-hidden="true" />
           )}
-          Mark as complete
+          {t('Mark as complete')}
         </Button>
       )}
 
-      <nav aria-label="Lessons" className="grid gap-2 border-t pt-4 sm:grid-cols-2">
+      <nav aria-label={t('Lessons')} className="grid gap-2 border-t pt-4 sm:grid-cols-2">
         {previous ? (
           <Button asChild variant="outline" className="h-auto min-h-11 justify-start py-2">
             <Link to={`${coursePath}/lessons/${previous.id}`}>
               <ArrowLeft aria-hidden="true" />
               <span className="grid min-w-0 text-left">
-                <span className="text-xs text-muted-foreground">Previous</span>
+                <span className="text-xs text-muted-foreground">{t('Previous')}</span>
                 <span className="truncate">{previous.title}</span>
               </span>
             </Link>
@@ -299,7 +303,7 @@ export function StudentLessonPage() {
                 <span
                   className={completed ? 'text-xs opacity-80' : 'text-xs text-muted-foreground'}
                 >
-                  Next
+                  {t('Next')}
                 </span>
                 <span className="truncate">{next.title}</span>
               </span>
@@ -312,7 +316,7 @@ export function StudentLessonPage() {
             variant={completed ? 'default' : 'outline'}
             className="min-h-11 sm:col-start-2"
           >
-            <Link to={coursePath}>Back to the course outline</Link>
+            <Link to={coursePath}>{t('Back to the course outline')}</Link>
           </Button>
         )}
       </nav>

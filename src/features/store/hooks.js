@@ -8,15 +8,18 @@ import {
   quoteCart,
 } from '@/api/endpoints/store'
 import { useAuth, useMe } from '@/auth/authContext'
+import { useVisitorLanguage } from '@/i18n/language'
 import { studentGet } from '@/features/student/session'
 import { useCart, useCurrency } from './cart'
 
-/** Content language: the student's preference when logged in, else the browser's. */
+/**
+ * Content language: the student's preference when logged in, else the language the
+ * visitor picked (or their browser's).
+ */
 export function useContentLanguage() {
   const me = useMe()
-  if (me?.preferences?.languageCode) return me.preferences.languageCode
-  const browser = typeof navigator !== 'undefined' ? navigator.language?.slice(0, 2) : undefined
-  return browser || undefined
+  const visitor = useVisitorLanguage()
+  return me?.preferences?.languageCode || visitor
 }
 
 export function useCatalog(q) {

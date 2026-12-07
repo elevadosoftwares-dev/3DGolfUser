@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -77,14 +78,14 @@ function ChangePasswordForm() {
       <SuccessAlert message={success} />
       <FormField
         id="currentPassword"
-        label="Current password"
+        label={t('Current password')}
         error={errors.currentPassword?.message}
       >
         <PasswordInput autoComplete="current-password" {...register('currentPassword')} />
       </FormField>
       <FormField
         id="newPassword"
-        label="New password"
+        label={t('New password')}
         error={errors.newPassword?.message}
         description={<PasswordRules value={newPassword} />}
       >
@@ -92,13 +93,13 @@ function ChangePasswordForm() {
       </FormField>
       <FormField
         id="confirmPassword"
-        label="Confirm new password"
+        label={t('Confirm new password')}
         error={errors.confirmPassword?.message}
       >
         <PasswordInput autoComplete="new-password" {...register('confirmPassword')} />
       </FormField>
       <div>
-        <SubmitButton pending={mutation.isPending}>Change password</SubmitButton>
+        <SubmitButton pending={mutation.isPending}>{t('Change password')}</SubmitButton>
       </div>
     </form>
   )
@@ -125,7 +126,10 @@ function ChangeEmailForm() {
       await mutation.mutateAsync(values)
       reset()
       setSuccess(
-        `Check your new inbox to confirm. We sent a link to ${values.newEmail}; your email stays ${me?.email} until you open it (valid for 24 hours).`,
+        t(
+          'Check your new inbox to confirm. We sent a link to {newEmail}; your email stays {email} until you open it (valid for 24 hours).',
+          { newEmail: values.newEmail, email: me?.email },
+        ),
       )
     } catch (error) {
       handleFormError(error, {
@@ -144,21 +148,21 @@ function ChangeEmailForm() {
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid max-w-md gap-4">
       <SuccessAlert message={success} />
       <p className="text-sm">
-        Current email: <strong>{me?.email}</strong>
+        {t('Current email:')} <strong>{me?.email}</strong>
       </p>
-      <FormField id="newEmail" label="New email" error={errors.newEmail?.message}>
+      <FormField id="newEmail" label={t('New email')} error={errors.newEmail?.message}>
         <Input type="email" autoComplete="email" {...register('newEmail')} />
       </FormField>
       <FormField
         id="emailPassword"
-        label="Current password"
+        label={t('Current password')}
         error={errors.password?.message}
-        description="We ask for your password to confirm it's you."
+        description={t("We ask for your password to confirm it's you.")}
       >
         <PasswordInput autoComplete="current-password" {...register('password')} />
       </FormField>
       <div>
-        <SubmitButton pending={mutation.isPending}>Send confirmation link</SubmitButton>
+        <SubmitButton pending={mutation.isPending}>{t('Send confirmation link')}</SubmitButton>
       </div>
     </form>
   )
@@ -170,10 +174,10 @@ export function SecurityTab() {
       <Card>
         <CardHeader>
           <CardTitle>
-            <h2>Change password</h2>
+            <h2>{t('Change password')}</h2>
           </CardTitle>
           <CardDescription>
-            Changing your password signs out all your other devices.
+            {t('Changing your password signs out all your other devices.')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -183,11 +187,12 @@ export function SecurityTab() {
       <Card>
         <CardHeader>
           <CardTitle>
-            <h2>Change email</h2>
+            <h2>{t('Change email')}</h2>
           </CardTitle>
           <CardDescription>
-            We&apos;ll send a confirmation link to the new address. Your email changes only after
-            you open it.
+            {t(
+              "We'll send a confirmation link to the new address. Your email changes only after you open it.",
+            )}
           </CardDescription>
         </CardHeader>
         <CardContent>

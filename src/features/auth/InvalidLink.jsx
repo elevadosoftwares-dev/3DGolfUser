@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { LinkIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
@@ -11,12 +12,17 @@ export function InvalidLink({
   actionLabel,
   actionTo,
   hint,
-  back = { to: '/login', label: 'Back to login' },
+  back = {
+    to: '/login',
+    get label() {
+      return t('Back to login')
+    },
+  },
 }) {
   return (
     <div role="alert" className="flex flex-col items-center gap-3 text-center">
       <LinkIcon className="size-8 text-destructive" aria-hidden="true" />
-      <p className="font-medium">This link is invalid or has expired</p>
+      <p className="font-medium">{t('This link is invalid or has expired')}</p>
       {message && !/^this link is invalid or has expired.?$/i.test(message.trim()) && (
         <p className="text-sm text-muted-foreground">{message}</p>
       )}

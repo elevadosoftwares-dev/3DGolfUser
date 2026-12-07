@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -52,7 +53,7 @@ export function CertificateDownloadButton({ certificate, className }) {
         ) : (
           <Download aria-hidden="true" />
         )}
-        Download certificate (PDF)
+        {t('Download certificate (PDF)')}
       </Button>
       {error && (
         <p role="alert" className="text-sm text-destructive">
@@ -77,8 +78,9 @@ export function RenewalRequest({ certificate, formatDay }) {
   if (certificate.renewalRequestedAt) {
     return (
       <p className="text-sm text-muted-foreground" role="status">
-        You asked to renew this certificate on {formatDay(certificate.renewalRequestedAt)}. The 3D
-        Golf team will contact you.
+        {t('You asked to renew this certificate on {day}. The 3D Golf team will contact you.', {
+          day: formatDay(certificate.renewalRequestedAt),
+        })}
       </p>
     )
   }
@@ -108,7 +110,7 @@ export function RenewalRequest({ certificate, formatDay }) {
         ) : (
           <RefreshCw aria-hidden="true" />
         )}
-        Ask to renew
+        {t('Ask to renew')}
       </Button>
       {error && (
         <p role="alert" className="text-sm text-destructive">
@@ -127,9 +129,9 @@ export function VerifyLink({ certificate }) {
       target="_blank"
       className="touch-target inline-flex w-fit items-center gap-1 text-sm text-primary underline-offset-4 hover:underline"
     >
-      Public verification page
+      {t('Public verification page')}
       <ExternalLink className="size-3.5" aria-hidden="true" />
-      <span className="sr-only">(opens in a new tab)</span>
+      <span className="sr-only">{t('(opens in a new tab)')}</span>
     </Link>
   )
 }
@@ -141,21 +143,21 @@ export function VerifyLink({ certificate }) {
 export function CertificateFacts({ certificate, formatDay }) {
   return (
     <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
-      <dt className="text-muted-foreground">Certificate ID</dt>
+      <dt className="text-muted-foreground">{t('Certificate ID')}</dt>
       <dd className="font-mono font-medium">{certificate.number}</dd>
-      <dt className="text-muted-foreground">Awarded</dt>
+      <dt className="text-muted-foreground">{t('Awarded')}</dt>
       <dd>{formatDay(certificate.awardedAt)}</dd>
       {certificate.issuedAt !== certificate.awardedAt && (
         <>
-          <dt className="text-muted-foreground">Issued</dt>
+          <dt className="text-muted-foreground">{t('Issued')}</dt>
           <dd>{formatDay(certificate.issuedAt)}</dd>
         </>
       )}
       <dt className="text-muted-foreground">
-        {certificate.status === 'expired' ? 'Expired' : 'Valid until'}
+        {certificate.status === 'expired' ? t('Expired') : t('Valid until')}
       </dt>
-      <dd>{certificate.expiresAt ? formatDay(certificate.expiresAt) : 'No expiry date'}</dd>
-      <dt className="text-muted-foreground">Status</dt>
+      <dd>{certificate.expiresAt ? formatDay(certificate.expiresAt) : t('No expiry date')}</dd>
+      <dt className="text-muted-foreground">{t('Status')}</dt>
       <dd
         className={cn(
           'font-medium',
@@ -181,7 +183,7 @@ function Requirement({ met, children }) {
       )}
       <span className="wrap-anywhere">
         {children}
-        <span className="sr-only">{met ? ' (done)' : ' (not yet)'}</span>
+        <span className="sr-only">{met ? t(' (done)') : t(' (not yet)')}</span>
       </span>
     </li>
   )
@@ -203,19 +205,21 @@ export function CourseCertificateCard({ data, formatDay }) {
       aria-labelledby="course-certificate"
     >
       <h2 id="course-certificate" className="flex items-center gap-2 text-lg font-semibold">
-        <Award className="size-5 text-primary" aria-hidden="true" /> Certificate
+        <Award className="size-5 text-primary" aria-hidden="true" /> {t('Certificate')}
       </h2>
       {certificate ? (
         <>
           {certificate.status === 'revoked' ? (
             <p className="text-sm text-destructive">
-              This certificate was revoked. Contact 3D Golf if you think this is a mistake.
+              {t('This certificate was revoked. Contact 3D Golf if you think this is a mistake.')}
             </p>
           ) : (
             <p className="text-sm">
               {certificate.status === 'expired'
-                ? 'Your certificate has expired. Ask to renew it below.'
-                : `Congratulations, you earned “${certificate.credentialName}”.`}
+                ? t('Your certificate has expired. Ask to renew it below.')
+                : t('Congratulations, you earned “{credentialName}”.', {
+                    credentialName: certificate.credentialName,
+                  })}
             </p>
           )}
           <CertificateFacts certificate={certificate} formatDay={formatDay} />
@@ -227,15 +231,17 @@ export function CourseCertificateCard({ data, formatDay }) {
         <>
           <p className="text-sm text-muted-foreground">
             {eligibility.eligible
-              ? 'You have met every requirement. Your certificate is on its way.'
-              : 'You get a certificate when you:'}
+              ? t('You have met every requirement. Your certificate is on its way.')
+              : t('You get a certificate when you:')}
           </p>
           {!eligibility.eligible && (
             <ul className="grid gap-1.5">
-              <Requirement met={eligibility.lessonsComplete}>Finish every lesson</Requirement>
+              <Requirement met={eligibility.lessonsComplete}>
+                {t('Finish every lesson')}
+              </Requirement>
               {eligibility.requiredAssessments.map((a) => (
                 <Requirement key={a.id} met={a.passed}>
-                  Pass “{a.title}”
+                  {t('Pass “{title}”', { title: a.title })}
                 </Requirement>
               ))}
             </ul>

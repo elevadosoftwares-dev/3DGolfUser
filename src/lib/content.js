@@ -3,6 +3,8 @@
  * @module lib/content
  */
 
+import { getLanguage, labels, t } from '@/i18n'
+
 /**
  * Upload rules per file kind. The API checks the real file content; `accept` only filters
  * the file picker. Limits mirror the API defaults (`MAX_VIDEO_UPLOAD_MB`, `MAX_DOCUMENT_UPLOAD_MB`).
@@ -10,31 +12,55 @@
  */
 export const MEDIA_KINDS = {
   video: {
-    label: 'Video',
-    plural: 'Videos',
+    get label() {
+      return t('Video')
+    },
+    get plural() {
+      return t('Videos')
+    },
     accept: 'video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm',
-    types: 'MP4, MOV or WebM',
+    get types() {
+      return t('MP4, MOV or WebM')
+    },
     maxMb: 2048,
   },
   document: {
-    label: 'PDF',
-    plural: 'PDFs',
+    get label() {
+      return t('PDF')
+    },
+    get plural() {
+      return t('PDFs')
+    },
     accept: 'application/pdf,.pdf',
-    types: 'PDF',
+    get types() {
+      return t('PDF')
+    },
     maxMb: 50,
   },
   caption: {
-    label: 'Captions',
-    plural: 'Caption files',
+    get label() {
+      return t('Captions')
+    },
+    get plural() {
+      return t('Caption files')
+    },
     accept: 'text/vtt,.vtt',
-    types: 'WebVTT (.vtt)',
+    get types() {
+      return t('WebVTT (.vtt)')
+    },
     maxMb: 2,
   },
   image: {
-    label: 'Image',
-    plural: 'Images',
+    get label() {
+      return t('Image')
+    },
+    get plural() {
+      return t('Images')
+    },
     accept: 'image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp',
-    types: 'PNG, JPEG or WebP',
+    get types() {
+      return t('PNG, JPEG or WebP')
+    },
     maxMb: 10,
   },
 }
@@ -88,7 +114,10 @@ export function formatMoney(amountMinor, currency) {
   const digits = currencyDigits(currency)
   const value = amountMinor / 10 ** digits
   try {
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(value)
+    return new Intl.NumberFormat(getLanguage() === 'ta' ? 'ta-IN' : undefined, {
+      style: 'currency',
+      currency,
+    }).format(value)
   } catch {
     return `${value.toFixed(digits)} ${currency}`
   }
@@ -152,7 +181,7 @@ export function languageName(code, languages) {
   return languages?.find((l) => l.code === code)?.name ?? code.toUpperCase()
 }
 
-export const LESSON_TYPES = /** @type {const} */ ({
+export const LESSON_TYPES = labels({
   video: 'Video',
   document: 'PDF',
   text: 'Text',
@@ -202,7 +231,7 @@ export const emptyToNull = (value) => {
  * @param {string} [pluralForm]
  */
 export const plural = (count, singular, pluralForm = `${singular}s`) =>
-  `${count} ${count === 1 ? singular : pluralForm}`
+  t(`{count} ${count === 1 ? singular : pluralForm}`, { count })
 
 /**
  * "2 modules · 5 lessons"

@@ -3,56 +3,115 @@
  * @module lib/certificates
  */
 
+import { choices, labels, t, tn } from '@/i18n'
+
 /** Register status, as staff see it. */
-export const CERTIFICATE_STATUS = {
+export const CERTIFICATE_STATUS = labels({
   active: 'Valid',
   expired: 'Expired',
   revoked: 'Revoked',
   superseded: 'Replaced',
-}
+})
 
-export const ISSUE_TYPE = {
+export const ISSUE_TYPE = labels({
   automatic: 'Automatic',
   manual: 'Issued by staff',
   reissue: 'Reissue',
-}
+})
 
-const options = (labels) => Object.entries(labels).map(([value, label]) => ({ value, label }))
+const options = (map) => choices(Object.entries(map).map(([value, label]) => ({ value, label })))
 
 export const CERTIFICATE_FILTERS = {
   status: options(CERTIFICATE_STATUS),
   issueType: options(ISSUE_TYPE),
-  override: [
-    { value: 'true', label: 'Overrides only' },
-    { value: 'false', label: 'No overrides' },
-  ],
-  renewal: [{ value: 'requested', label: 'Renewal requested' }],
-  sort: [
-    { value: 'newest', label: 'Newest first' },
-    { value: 'oldest', label: 'Oldest first' },
-    { value: 'expiring', label: 'Expiring soonest' },
-  ],
+  override: choices([
+    {
+      value: 'true',
+      get label() {
+        return t('Overrides only')
+      },
+    },
+    {
+      value: 'false',
+      get label() {
+        return t('No overrides')
+      },
+    },
+  ]),
+  renewal: choices([
+    {
+      value: 'requested',
+      get label() {
+        return t('Renewal requested')
+      },
+    },
+  ]),
+  sort: choices([
+    {
+      value: 'newest',
+      get label() {
+        return t('Newest first')
+      },
+    },
+    {
+      value: 'oldest',
+      get label() {
+        return t('Oldest first')
+      },
+    },
+    {
+      value: 'expiring',
+      get label() {
+        return t('Expiring soonest')
+      },
+    },
+  ]),
 }
 
 /** What a student still needs, for staff. Keys match the API's `eligibility.missing`. */
-export const MISSING_TEXT = {
+export const MISSING_TEXT = labels({
   certificates_off: 'Certificates are switched off for this course',
   access_revoked: 'Access to the course was revoked',
   lessons: 'Has not finished every lesson',
   assessments: 'Has not passed every required assessment',
-}
+})
 
 /**
  * Validity choices for the course settings. `''` means the certificate never expires.
  * Any other whole number of months is accepted too (see `parseMonths`).
  */
-export const VALIDITY_CHOICES = [
-  { value: '', label: 'Never expires' },
-  { value: '12', label: '1 year' },
-  { value: '24', label: '2 years' },
-  { value: '36', label: '3 years' },
-  { value: '60', label: '5 years' },
-]
+export const VALIDITY_CHOICES = choices([
+  {
+    value: '',
+    get label() {
+      return t('Never expires')
+    },
+  },
+  {
+    value: '12',
+    get label() {
+      return t('1 year')
+    },
+  },
+  {
+    value: '24',
+    get label() {
+      return t('2 years')
+    },
+  },
+  {
+    value: '36',
+    get label() {
+      return t('3 years')
+    },
+  },
+  {
+    value: '60',
+    get label() {
+      return t('5 years')
+    },
+  },
+])
 
 /**
  * Months typed by staff; null for "never". Returns `undefined` when invalid.
@@ -72,12 +131,12 @@ export function parseMonths(text) {
  * @param {number | null | undefined} months
  */
 export function validityText(months) {
-  if (!months) return 'Never expires'
+  if (!months) return t('Never expires')
   if (months % 12 === 0) {
     const years = months / 12
-    return `${years} year${years === 1 ? '' : 's'}`
+    return tn(years, '{count} year', '{count} years')
   }
-  return `${months} month${months === 1 ? '' : 's'}`
+  return tn(months, '{count} month', '{count} months')
 }
 
 /** Certificate numbers look like `3DG-7K2M-QX9P`. */

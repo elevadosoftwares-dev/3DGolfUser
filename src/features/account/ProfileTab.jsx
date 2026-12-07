@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -29,12 +30,12 @@ function AvatarSection({ me }) {
     event.target.value = ''
     if (!file) return
     if (file.size > MAX_AVATAR_BYTES) {
-      toast.error('Choose an image of 10 MB or less.')
+      toast.error(t('Choose an image of 10 MB or less.'))
       return
     }
     try {
       await upload.mutateAsync(file)
-      toast.success('Profile photo updated')
+      toast.success(t('Profile photo updated'))
     } catch (error) {
       toastApiError(error)
     }
@@ -43,7 +44,7 @@ function AvatarSection({ me }) {
   const onRemove = async () => {
     try {
       await remove.mutateAsync()
-      toast.success('Profile photo removed')
+      toast.success(t('Profile photo removed'))
     } catch (error) {
       toastApiError(error)
     }
@@ -73,15 +74,19 @@ function AvatarSection({ me }) {
             disabled={busy}
             onClick={() => inputRef.current?.click()}
           >
-            {upload.isPending ? 'Uploading…' : me.avatarUrl ? 'Change photo' : 'Upload photo'}
+            {upload.isPending
+              ? t('Uploading…')
+              : me.avatarUrl
+                ? t('Change photo')
+                : t('Upload photo')}
           </Button>
           {me.avatarUrl && (
             <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={onRemove}>
-              Remove
+              {t('Remove')}
             </Button>
           )}
         </div>
-        <p className="text-sm text-muted-foreground">PNG, JPEG or WebP, up to 10 MB.</p>
+        <p className="text-sm text-muted-foreground">{t('PNG, JPEG or WebP, up to 10 MB.')}</p>
       </div>
     </div>
   )
@@ -110,7 +115,7 @@ function ProfileForm({ me }) {
       Object.entries(values).filter(([key, value]) => original[key] !== value),
     )
     if (Object.keys(changes).length === 0) {
-      toast.info('No changes to save')
+      toast.info(t('No changes to save'))
       return
     }
     try {
@@ -120,7 +125,7 @@ function ProfileForm({ me }) {
         lastName: updated.lastName,
         phone: updated.phone ?? '',
       })
-      toast.success('Profile updated')
+      toast.success(t('Profile updated'))
     } catch (error) {
       handleFormError(error, { setError, fields: ['firstName', 'lastName', 'phone'] })
     }
@@ -129,31 +134,31 @@ function ProfileForm({ me }) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid max-w-xl gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField id="profile-firstName" label="First name" error={errors.firstName?.message}>
+        <FormField id="profile-firstName" label={t('First name')} error={errors.firstName?.message}>
           <Input autoComplete="given-name" {...register('firstName')} />
         </FormField>
-        <FormField id="profile-lastName" label="Last name" error={errors.lastName?.message}>
+        <FormField id="profile-lastName" label={t('Last name')} error={errors.lastName?.message}>
           <Input autoComplete="family-name" {...register('lastName')} />
         </FormField>
       </div>
       <FormField
         id="profile-phone"
-        label="Phone"
+        label={t('Phone')}
         optional
         error={errors.phone?.message}
-        description="Leave empty to remove your phone number."
+        description={t('Leave empty to remove your phone number.')}
       >
         <Input type="tel" autoComplete="tel" {...register('phone')} />
       </FormField>
       <FormField
         id="profile-email"
-        label="Email"
-        description="To change your email, use the Security tab."
+        label={t('Email')}
+        description={t('To change your email, use the Security tab.')}
       >
         <Input value={me.email} readOnly disabled />
       </FormField>
       <div>
-        <SubmitButton pending={mutation.isPending}>Save profile</SubmitButton>
+        <SubmitButton pending={mutation.isPending}>{t('Save profile')}</SubmitButton>
       </div>
     </form>
   )
@@ -165,9 +170,9 @@ export function ProfileTab() {
     <Card>
       <CardHeader>
         <CardTitle>
-          <h2>Profile</h2>
+          <h2>{t('Profile')}</h2>
         </CardTitle>
-        <CardDescription>Your photo, name and phone number.</CardDescription>
+        <CardDescription>{t('Your photo, name and phone number.')}</CardDescription>
       </CardHeader>
       <CardContent>
         {me && (

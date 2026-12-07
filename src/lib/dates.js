@@ -4,6 +4,11 @@
  * @module lib/dates
  */
 
+import { getLanguage } from '@/i18n'
+
+/** Tamil uses Tamil month names; English keeps the browser's own conventions. */
+const uiLocale = () => (getLanguage() === 'ta' ? 'ta-IN' : undefined)
+
 const formatterCache = new Map()
 
 /**
@@ -12,13 +17,14 @@ const formatterCache = new Map()
  * @returns {Intl.DateTimeFormat}
  */
 function getFormatter(timeZone, options) {
-  const key = `${timeZone}|${JSON.stringify(options)}`
+  const locale = uiLocale()
+  const key = `${locale}|${timeZone}|${JSON.stringify(options)}`
   let formatter = formatterCache.get(key)
   if (!formatter) {
     try {
-      formatter = new Intl.DateTimeFormat(undefined, { ...options, timeZone })
+      formatter = new Intl.DateTimeFormat(locale, { ...options, timeZone })
     } catch {
-      formatter = new Intl.DateTimeFormat(undefined, { ...options, timeZone: 'UTC' })
+      formatter = new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' })
     }
     formatterCache.set(key, formatter)
   }
@@ -51,7 +57,7 @@ export function formatDate(iso, timeZone, options = DATE_TIME) {
 export function formatRelative(iso, now = new Date()) {
   if (!iso) return ''
   const diffSeconds = Math.round((new Date(iso).getTime() - now.getTime()) / 1000)
-  const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
+  const rtf = new Intl.RelativeTimeFormat(uiLocale(), { numeric: 'auto' })
   const abs = Math.abs(diffSeconds)
   if (abs < 60) return rtf.format(diffSeconds, 'second')
   if (abs < 3600) return rtf.format(Math.round(diffSeconds / 60), 'minute')

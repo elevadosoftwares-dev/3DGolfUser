@@ -1,3 +1,4 @@
+import { t, tn } from '@/i18n'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AlertCircle, ClipboardCheck, Loader2 } from 'lucide-react'
@@ -38,27 +39,27 @@ function AttemptRow({ attempt, courseId, formatWhen }) {
       >
         <span className="grid gap-0.5">
           <span className="font-medium">
-            Attempt {attempt.attemptNumber}
+            {t('Attempt {attemptNumber}', { attemptNumber: attempt.attemptNumber })}
             {attempt.isRetake && (
-              <span className="font-normal text-muted-foreground"> (retake)</span>
+              <span className="font-normal text-muted-foreground"> {t('(retake)')}</span>
             )}
           </span>
           <span className="text-xs text-muted-foreground">
             {attempt.submittedAt
-              ? `Submitted ${formatWhen(attempt.submittedAt)}`
-              : `Started ${formatWhen(attempt.startedAt)}`}
-            {attempt.timedOut && ' · time ran out'}
+              ? t('Submitted {when}', { when: formatWhen(attempt.submittedAt) })
+              : t('Started {when}', { when: formatWhen(attempt.startedAt) })}
+            {attempt.timedOut && t(' · time ran out')}
           </span>
         </span>
         <span className="text-sm">
           {r ? (
             <span className={cn('font-medium', r.passed ? 'text-success' : 'text-destructive')}>
-              {r.passed ? 'Passed' : 'Not passed'} · {Number(r.scorePercent)}%
+              {r.passed ? t('Passed') : t('Not passed')} · {Number(r.scorePercent)}%
             </span>
           ) : (
             <span className="text-muted-foreground">
               {attempt.status === 'graded'
-                ? 'Result not released yet'
+                ? t('Result not released yet')
                 : ATTEMPT_STATUS[attempt.status]}
             </span>
           )}
@@ -86,7 +87,7 @@ export function StudentAssessmentPage() {
   if (query.isPending) {
     return (
       <StudentShell>
-        <div className="grid gap-4" aria-busy="true" aria-label="Loading assessment">
+        <div className="grid gap-4" aria-busy="true" aria-label={t('Loading assessment')}>
           <Skeleton className="h-8 w-2/3" />
           <Skeleton className="h-24 w-full" />
           <Skeleton className="h-40 w-full" />
@@ -97,10 +98,10 @@ export function StudentAssessmentPage() {
   if (query.isError) {
     return (
       <StudentShell errors={[query.error]}>
-        <BackLink to={coursePath}>Course outline</BackLink>
+        <BackLink to={coursePath}>{t('Course outline')}</BackLink>
         <ErrorState
           error={query.error}
-          title="Could not load the assessment"
+          title={t('Could not load the assessment')}
           onRetry={() => query.refetch()}
         />
       </StudentShell>
@@ -129,30 +130,34 @@ export function StudentAssessmentPage() {
 
   return (
     <StudentShell errors={[start.error]}>
-      <BackLink to={coursePath}>Course outline</BackLink>
+      <BackLink to={coursePath}>{t('Course outline')}</BackLink>
       <header className="grid gap-2">
         <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold wrap-anywhere">
           <ClipboardCheck className="size-6 text-primary" aria-hidden="true" />
           {a.title}
           <Badge variant="outline" className="font-normal">
-            {a.isRequired ? 'Required' : 'Optional'}
+            {a.isRequired ? t('Required') : t('Optional')}
           </Badge>
         </h1>
       </header>
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Fact label="Questions">{a.questionCount}</Fact>
-        <Fact label="Pass mark">{a.passingScore}%</Fact>
-        <Fact label="Time limit">{a.timeLimitMinutes ? `${a.timeLimitMinutes} min` : 'None'}</Fact>
-        <Fact label="Attempts">
-          {e.attemptsUsed} of {a.maxAttempts ?? 'unlimited'} used
+        <Fact label={t('Questions')}>{a.questionCount}</Fact>
+        <Fact label={t('Pass mark')}>{a.passingScore}%</Fact>
+        <Fact label={t('Time limit')}>
+          {a.timeLimitMinutes ? t('{minutes} min', { minutes: a.timeLimitMinutes }) : t('None')}
+        </Fact>
+        <Fact label={t('Attempts')}>
+          {a.maxAttempts
+            ? t('{used} of {max} used', { used: e.attemptsUsed, max: a.maxAttempts })
+            : t('{used} of unlimited used', { used: e.attemptsUsed })}
         </Fact>
       </dl>
 
       {a.instructions && (
         <section className="rounded-xl border bg-card p-4 sm:p-5" aria-labelledby="instructions">
           <h2 id="instructions" className="mb-2 text-base font-semibold">
-            Instructions
+            {t('Instructions')}
           </h2>
           <Markdown>{a.instructions}</Markdown>
         </section>
@@ -160,11 +165,12 @@ export function StudentAssessmentPage() {
 
       <section className="grid gap-3 rounded-xl border bg-card p-4 sm:p-5" aria-labelledby="status">
         <h2 id="status" className="text-base font-semibold">
-          Your status
+          {t('Your status')}
         </h2>
         <p className={cn(e.status === 'passed' && 'font-medium text-success')} role="status">
           {eligibilityForStudent(e, formatDay)}
-          {a.bestResult && ` · best score ${Number(a.bestResult.scorePercent)}%`}
+          {a.bestResult &&
+            t(' · best score {scorePercent}%', { scorePercent: Number(a.bestResult.scorePercent) })}
         </p>
         {e.status !== 'passed' && (
           <p className="text-sm text-muted-foreground">{attemptsLeftText(e)}</p>
@@ -172,13 +178,15 @@ export function StudentAssessmentPage() {
         {e.status === 'fee_required' && fee && (
           <Alert>
             <AlertDescription>
-              A retake costs {formatMoney(fee.amountMinor, fee.currency)}. Pay the 3D Golf team (for
-              example by bank transfer); once they record your payment, you can start one retake.
+              {t(
+                'A retake costs {money}. Pay the 3D Golf team (for example by bank transfer); once they record your payment, you can start one retake.',
+                { money: formatMoney(fee.amountMinor, fee.currency) },
+              )}
             </AlertDescription>
           </Alert>
         )}
         {e.feePaid && e.status === 'retake_available' && (
-          <p className="text-sm text-success">Your retake fee has been received.</p>
+          <p className="text-sm text-success">{t('Your retake fee has been received.')}</p>
         )}
         {startError && (
           <Alert variant="destructive">
@@ -201,8 +209,11 @@ export function StudentAssessmentPage() {
             {!resuming && (
               <p className="text-sm text-muted-foreground">
                 {a.timeLimitMinutes
-                  ? `You’ll have ${a.timeLimitMinutes} minutes. The timer keeps running if you leave the page.`
-                  : 'There is no time limit. Your answers are saved as you go.'}
+                  ? t(
+                      'You’ll have {timeLimitMinutes} minutes. The timer keeps running if you leave the page.',
+                      { timeLimitMinutes: a.timeLimitMinutes },
+                    )
+                  : t('There is no time limit. Your answers are saved as you go.')}
               </p>
             )}
           </div>
@@ -212,7 +223,7 @@ export function StudentAssessmentPage() {
       {a.attempts.length > 0 && (
         <section className="grid gap-2" aria-labelledby="attempts">
           <h2 id="attempts" className="text-base font-semibold">
-            Your attempts
+            {t('Your attempts')}
           </h2>
           <ul className="divide-y overflow-hidden rounded-lg border bg-card">
             {[...a.attempts]
@@ -223,7 +234,7 @@ export function StudentAssessmentPage() {
           </ul>
           {a.bestResult && (
             <p className="text-xs text-muted-foreground">
-              Scores are shown as percentages of the points available.
+              {t('Scores are shown as percentages of the points available.')}
             </p>
           )}
         </section>
@@ -232,23 +243,33 @@ export function StudentAssessmentPage() {
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}
-        title={`Start “${a.title}”?`}
+        title={t('Start “{title}”?', { title: a.title })}
         description={
           <>
             <span>
-              You’ll have {a.timeLimitMinutes} minutes for {a.questionCount} question
-              {a.questionCount === 1 ? '' : 's'}. The timer starts now and keeps running even if you
-              close the page; your answers are submitted when time runs out.
+              {tn(
+                a.questionCount,
+                'You’ll have {minutes} minutes for {count} question.',
+                'You’ll have {minutes} minutes for {count} questions.',
+                { minutes: a.timeLimitMinutes },
+              )}{' '}
+              {t(
+                'The timer starts now and keeps running even if you close the page; your answers are submitted when time runs out.',
+              )}
             </span>
             {e.status === 'retake_available' && (
               <span>
-                This uses attempt {e.attemptsUsed + 1}
-                {e.attemptsAllowed ? ` of ${e.attemptsAllowed}` : ''}.
+                {e.attemptsAllowed
+                  ? t('This uses attempt {number} of {max}.', {
+                      number: e.attemptsUsed + 1,
+                      max: e.attemptsAllowed,
+                    })
+                  : t('This uses attempt {number}.', { number: e.attemptsUsed + 1 })}
               </span>
             )}
           </>
         }
-        confirmLabel={action?.label ?? 'Start'}
+        confirmLabel={action?.label ?? t('Start')}
         pending={start.isPending}
         onConfirm={begin}
       />

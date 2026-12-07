@@ -1,3 +1,5 @@
+import { t } from '@/i18n'
+import { useVisitorLanguage } from '@/i18n/language'
 import { useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -60,7 +62,7 @@ function PolicyLink({ slug, children }) {
       className="text-primary underline underline-offset-4"
     >
       {children}
-      <span className="sr-only"> (opens in a new tab)</span>
+      <span className="sr-only"> {t('(opens in a new tab)')}</span>
     </Link>
   )
 }
@@ -91,7 +93,11 @@ export function RegisterPage() {
   })
   const password = useWatch({ control, name: 'password' })
   const languageOptions = languages.data ?? []
-  const defaultLanguage = languageOptions.find((l) => l.isDefault)?.code ?? languageOptions[0]?.code
+  const visitorLanguage = useVisitorLanguage()
+  // The language picked on the login/store pages, if the platform offers it.
+  const defaultLanguage = languageOptions.some((l) => l.code === visitorLanguage)
+    ? visitorLanguage
+    : (languageOptions.find((l) => l.isDefault)?.code ?? languageOptions[0]?.code)
 
   const onSubmit = async ({ confirmPassword: _confirm, languageCode, ...values }) => {
     setFormError(null)
@@ -125,8 +131,8 @@ export function RegisterPage() {
 
   return (
     <AuthLayout
-      title="Create your account"
-      description="Register to start your 3D Golf Decoded certification."
+      title={t('Create your account')}
+      description={t('Register to start your 3D Golf Decoded certification.')}
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-4">
         {formError && (
@@ -136,17 +142,17 @@ export function RegisterPage() {
           </Alert>
         )}
         <div className="grid gap-4 sm:grid-cols-2">
-          <FormField id="firstName" label="First name" error={errors.firstName?.message}>
+          <FormField id="firstName" label={t('First name')} error={errors.firstName?.message}>
             <Input autoComplete="given-name" autoFocus {...register('firstName')} />
           </FormField>
-          <FormField id="lastName" label="Last name" error={errors.lastName?.message}>
+          <FormField id="lastName" label={t('Last name')} error={errors.lastName?.message}>
             <Input autoComplete="family-name" {...register('lastName')} />
           </FormField>
         </div>
-        <FormField id="email" label="Email" error={errors.email?.message}>
+        <FormField id="email" label={t('Email')} error={errors.email?.message}>
           <Input type="email" autoComplete="email" {...register('email')} />
         </FormField>
-        <FormField id="password" label="Password" error={errors.password?.message}>
+        <FormField id="password" label={t('Password')} error={errors.password?.message}>
           <PasswordInput
             autoComplete="new-password"
             aria-describedby="password-rules"
@@ -156,7 +162,7 @@ export function RegisterPage() {
         <PasswordRules value={password} id="password-rules" />
         <FormField
           id="confirmPassword"
-          label="Confirm password"
+          label={t('Confirm password')}
           error={errors.confirmPassword?.message}
         >
           <PasswordInput autoComplete="new-password" {...register('confirmPassword')} />
@@ -165,9 +171,9 @@ export function RegisterPage() {
         {languageOptions.length > 1 && (
           <FormField
             id="languageCode"
-            label="Preferred language"
+            label={t('Preferred language')}
             error={errors.languageCode?.message}
-            description="Courses and emails use this language when it is available."
+            description={t('Courses and emails use this language when it is available.')}
           >
             <Controller
               control={control}
@@ -175,7 +181,7 @@ export function RegisterPage() {
               render={({ field }) => (
                 <Select value={field.value ?? defaultLanguage} onValueChange={field.onChange}>
                   <SelectTrigger id="languageCode" className="w-full" ref={field.ref}>
-                    <SelectValue placeholder="Choose a language" />
+                    <SelectValue placeholder={t('Choose a language')} />
                   </SelectTrigger>
                   <SelectContent>
                     {languageOptions.map((l) => (
@@ -208,14 +214,18 @@ export function RegisterPage() {
                   />
                   <Label htmlFor="acceptTerms" className="leading-snug font-normal">
                     <span>
-                      I accept the <PolicyLink slug="terms">terms</PolicyLink> and the{' '}
-                      <PolicyLink slug="privacy-policy">privacy policy</PolicyLink>
+                      {t('I accept the {terms} and the {privacy}', {
+                        terms: <PolicyLink slug="terms">{t('terms')}</PolicyLink>,
+                        privacy: (
+                          <PolicyLink slug="privacy-policy">{t('privacy policy')}</PolicyLink>
+                        ),
+                      })}
                     </span>
                   </Label>
                 </div>
                 {errors.acceptTerms && (
                   <p id="acceptTerms-error" className="text-sm text-destructive">
-                    {errors.acceptTerms.message}
+                    {t(errors.acceptTerms.message)}
                   </p>
                 )}
               </div>
@@ -233,7 +243,7 @@ export function RegisterPage() {
                   className="mt-0.5"
                 />
                 <Label htmlFor="marketingConsent" className="leading-snug font-normal">
-                  Send me news and offers from 3D Golf (optional)
+                  {t('Send me news and offers from 3D Golf (optional)')}
                 </Label>
               </div>
             )}
@@ -241,15 +251,15 @@ export function RegisterPage() {
         </div>
 
         <SubmitButton pending={isSubmitting} className="w-full">
-          Create account
+          {t('Create account')}
         </SubmitButton>
         <p className="text-center text-sm text-muted-foreground">
-          Already have an account?{' '}
+          {t('Already have an account?')}{' '}
           <Link
             to="/login"
             className="touch-target font-medium text-primary underline-offset-4 hover:underline"
           >
-            Log in
+            {t('Log in')}
           </Link>
         </p>
       </form>
@@ -272,25 +282,27 @@ function CheckEmail({ email }) {
     }
   }
   return (
-    <AuthLayout title="Check your email">
+    <AuthLayout title={t('Check your email')}>
       <div role="status" className="flex flex-col items-center gap-3 text-center">
         <MailCheck className="size-8 text-primary" aria-hidden="true" />
         <p>
-          We sent a verification link to <strong className="wrap-anywhere">{email}</strong>. Open it
-          to activate your account, then log in.
+          {t(
+            'We sent a verification link to {email}. Open it to activate your account, then log in.',
+            { email: <strong className="wrap-anywhere">{email}</strong> },
+          )}
         </p>
         <p className="text-sm text-muted-foreground">
-          The link is valid for 24 hours. Check your spam folder if you can’t find it.
+          {t('The link is valid for 24 hours. Check your spam folder if you can’t find it.')}
         </p>
         {resent ? (
           <p className="text-sm">{resent}</p>
         ) : (
           <Button variant="outline" onClick={resend} disabled={pending}>
-            {pending ? 'Sending…' : 'Send the link again'}
+            {pending ? t('Sending…') : t('Send the link again')}
           </Button>
         )}
         <Button asChild className="mt-2">
-          <Link to="/login?registered=1">Go to login</Link>
+          <Link to="/login?registered=1">{t('Go to login')}</Link>
         </Button>
       </div>
     </AuthLayout>

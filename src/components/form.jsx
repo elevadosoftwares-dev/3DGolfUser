@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { Children, cloneElement, isValidElement, useState } from 'react'
 import { Eye, EyeOff, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -38,7 +39,7 @@ export function FormField({ id, label, error, description, optional, className, 
     <div className={cn('grid gap-1.5', className)}>
       <Label htmlFor={id}>
         {label}
-        {optional && <span className="font-normal text-muted-foreground">(optional)</span>}
+        {optional && <span className="font-normal text-muted-foreground">{t('(optional)')}</span>}
       </Label>
       {wired}
       {description && (
@@ -48,7 +49,7 @@ export function FormField({ id, label, error, description, optional, className, 
       )}
       {error && (
         <p id={errorId} className="text-sm font-medium text-destructive">
-          {error}
+          {typeof error === 'string' ? t(error) : error}
         </p>
       )}
     </div>
@@ -70,7 +71,7 @@ export function PasswordInput({ className, ...props }) {
         size="icon"
         className="absolute top-0 right-0 h-full px-3 hover:bg-transparent"
         onClick={() => setVisible((v) => !v)}
-        aria-label={visible ? 'Hide password' : 'Show password'}
+        aria-label={visible ? t('Hide password') : t('Show password')}
         aria-pressed={visible}
       >
         {visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
@@ -90,11 +91,11 @@ export function PasswordRules({ value = '', id }) {
     ['At least one number', /\d/.test(value)],
   ]
   return (
-    <ul id={id} className="grid gap-0.5 text-sm" aria-label="Password rules">
+    <ul id={id} className="grid gap-0.5 text-sm" aria-label={t('Password rules')}>
       {rules.map(([label, met]) => (
         <li key={label} className={met ? 'text-primary' : 'text-muted-foreground'}>
           <span aria-hidden="true">{met ? '✓' : '•'}</span> {label}
-          <span className="sr-only">{met ? ' (met)' : ' (not met)'}</span>
+          <span className="sr-only">{met ? t(' (met)') : t(' (not met)')}</span>
         </li>
       ))}
     </ul>

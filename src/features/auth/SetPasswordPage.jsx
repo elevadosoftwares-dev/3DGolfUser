@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -18,26 +19,39 @@ const modesFor = (audience) => {
   const a = AUDIENCES[audience]
   return {
     reset: {
-      title: 'Choose a new password',
-      description:
-        'You will be signed out of every device, then you can log in with the new password.',
-      submit: 'Update password',
+      get title() {
+        return t('Choose a new password')
+      },
+      get description() {
+        return t(
+          'You will be signed out of every device, then you can log in with the new password.',
+        )
+      },
+      submit: t('Update password'),
       request: a.api.resetPassword,
       invalid: {
-        actionLabel: 'Request a new reset link',
+        actionLabel: t('Request a new reset link'),
         actionTo: a.forgotPath,
-        hint: 'Reset links are valid for 1 hour and can be used once.',
+        get hint() {
+          return t('Reset links are valid for 1 hour and can be used once.')
+        },
       },
     },
     invite: {
-      title: 'Set up your account',
-      description: `Choose a password to activate your ${a.accountName}.`,
-      submit: 'Set password',
+      get title() {
+        return t('Set up your account')
+      },
+      description: t('Choose a password to activate your {accountName}.', {
+        accountName: a.accountName,
+      }),
+      submit: t('Set password'),
       request: a.api.acceptInvite,
       invalid: {
         actionLabel: a.home.label,
         actionTo: a.home.to,
-        hint: 'Invitations are valid for 7 days. Ask 3D Golf to resend your invitation.',
+        get hint() {
+          return t('Invitations are valid for 7 days. Ask 3D Golf to resend your invitation.')
+        },
       },
     },
   }
@@ -87,7 +101,7 @@ export function SetPasswordPage({ mode, audience = 'student' }) {
         return
       }
       if (apiError.code === ErrorCodes.RATE_LIMITED) {
-        toast.error('Too many attempts, try again in a few minutes')
+        toast.error(t('Too many attempts, try again in a few minutes'))
         return
       }
       handleFormError(apiError, { setError, fields: ['password'] })
@@ -99,7 +113,7 @@ export function SetPasswordPage({ mode, audience = 'student' }) {
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-4">
         <FormField
           id="password"
-          label="New password"
+          label={t('New password')}
           error={errors.password?.message}
           description={<PasswordRules value={password} />}
         >
@@ -107,7 +121,7 @@ export function SetPasswordPage({ mode, audience = 'student' }) {
         </FormField>
         <FormField
           id="confirmPassword"
-          label="Confirm new password"
+          label={t('Confirm new password')}
           error={errors.confirmPassword?.message}
         >
           <PasswordInput autoComplete="new-password" {...register('confirmPassword')} />

@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { useState } from 'react'
 import { Award, Check, Copy, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -36,10 +37,10 @@ function ShareMenu({ certificate }) {
     try {
       await navigator.clipboard.writeText(url)
       setCopied(true)
-      toast.success('Link copied')
+      toast.success(t('Link copied'))
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      toast.error('Could not copy the link')
+      toast.error(t('Could not copy the link'))
     }
   }
 
@@ -55,39 +56,39 @@ function ShareMenu({ certificate }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" className="w-full sm:w-fit">
-          <Share2 aria-hidden="true" /> Share
+          <Share2 aria-hidden="true" /> {t('Share')}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-56">
         {typeof navigator !== 'undefined' && navigator.share && (
           <>
             <DropdownMenuItem onSelect={nativeShare}>
-              <Share2 aria-hidden="true" /> Share…
+              <Share2 aria-hidden="true" /> {t('Share…')}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
           </>
         )}
         <DropdownMenuItem asChild>
           <a href={links.linkedin} target="_blank" rel="noopener noreferrer">
-            LinkedIn
+            {t('LinkedIn')}
           </a>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <a href={links.facebook} target="_blank" rel="noopener noreferrer">
-            Facebook
+            {t('Facebook')}
           </a>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <a href={links.whatsapp} target="_blank" rel="noopener noreferrer">
-            WhatsApp
+            {t('WhatsApp')}
           </a>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <a href={links.email}>Email</a>
+          <a href={links.email}>{t('Email')}</a>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={copy}>
-          {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />} Copy link
+          {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />} {t('Copy link')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -112,7 +113,7 @@ function CertificateCard({ certificate, formatDay }) {
       <CertificateFacts certificate={certificate} formatDay={formatDay} />
       {certificate.status === 'revoked' ? (
         <p className="text-sm text-destructive">
-          This certificate was revoked. Contact support if you think this is a mistake.
+          {t('This certificate was revoked. Contact support if you think this is a mistake.')}
         </p>
       ) : (
         <div className="flex flex-wrap items-start gap-2">
@@ -136,11 +137,11 @@ export function CertificatesPage() {
   return (
     <>
       <PageHeader
-        title="My certificates"
-        description="Download your certificates as PDF, share them and check their validity."
+        title={t('My certificates')}
+        description={t('Download your certificates as PDF, share them and check their validity.')}
       />
       {query.isPending ? (
-        <div className="grid gap-4 md:grid-cols-2" aria-busy="true" aria-label="Loading">
+        <div className="grid gap-4 md:grid-cols-2" aria-busy="true" aria-label={t('Loading')}>
           <Skeleton className="h-64" />
           <Skeleton className="h-64" />
         </div>
@@ -148,13 +149,15 @@ export function CertificatesPage() {
         <ErrorState
           error={query.error}
           onRetry={() => query.refetch()}
-          title="Could not load your certificates"
+          title={t('Could not load your certificates')}
         />
       ) : list.length === 0 ? (
         <div className="rounded-xl border bg-card">
           <EmptyState
-            title="No certificates yet"
-            description="Finish a course and pass its required assessments to earn a certificate. Each course page shows what is still needed."
+            title={t('No certificates yet')}
+            description={t(
+              'Finish a course and pass its required assessments to earn a certificate. Each course page shows what is still needed.',
+            )}
           />
         </div>
       ) : (

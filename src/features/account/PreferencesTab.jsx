@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { useMe } from '@/auth/authContext'
@@ -19,25 +20,41 @@ import { useLanguages, useUpdatePreferences } from './hooks'
 const EMAIL_TOGGLES = [
   {
     name: 'emailCourseUpdates',
-    label: 'Course updates',
-    description: 'Course announcements and updates.',
+    get label() {
+      return t('Course updates')
+    },
+    get description() {
+      return t('Course announcements and updates.')
+    },
   },
   {
     name: 'emailAssessmentReminders',
-    label: 'Assessment reminders',
-    description: 'Assessment and retake reminders.',
+    get label() {
+      return t('Assessment reminders')
+    },
+    get description() {
+      return t('Assessment and retake reminders.')
+    },
   },
   {
     name: 'emailCertificationNotices',
-    label: 'Certification notices',
-    description: 'Certificate and renewal notices.',
+    get label() {
+      return t('Certification notices')
+    },
+    get description() {
+      return t('Certificate and renewal notices.')
+    },
   },
 ]
 const LEARNING_TOGGLES = [
   {
     name: 'captionsEnabled',
-    label: 'Show captions',
-    description: 'Turn on subtitles in lesson videos when they are available.',
+    get label() {
+      return t('Show captions')
+    },
+    get description() {
+      return t('Turn on subtitles in lesson videos when they are available.')
+    },
   },
 ]
 const FIELDS = [
@@ -95,7 +112,7 @@ function PreferencesForm({ preferences }) {
     try {
       const updated = await mutation.mutateAsync(changes)
       reset(updated)
-      toast.success('Preferences saved')
+      toast.success(t('Preferences saved'))
     } catch (error) {
       handleFormError(error, {
         setError,
@@ -112,10 +129,10 @@ function PreferencesForm({ preferences }) {
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid max-w-xl gap-6">
       <FormField
         id="pref-language"
-        label="Language"
+        label={t('Language')}
         error={
           errors.languageCode?.message ??
-          (languages.isError ? 'Could not load languages.' : undefined)
+          (languages.isError ? t('Could not load languages.') : undefined)
         }
       >
         <Controller
@@ -128,7 +145,9 @@ function PreferencesForm({ preferences }) {
               disabled={languages.isPending}
             >
               <SelectTrigger className="w-full" ref={field.ref} onBlur={field.onBlur}>
-                <SelectValue placeholder={languages.isPending ? 'Loading…' : 'Choose a language'} />
+                <SelectValue
+                  placeholder={languages.isPending ? t('Loading…') : t('Choose a language')}
+                />
               </SelectTrigger>
               <SelectContent>
                 {!hasCurrentLanguage && preferences.languageCode && (
@@ -150,9 +169,11 @@ function PreferencesForm({ preferences }) {
 
       <FormField
         id="pref-timezone"
-        label="Time zone"
+        label={t('Time zone')}
         error={errors.timezone?.message}
-        description="Course deadlines, assessment dates and expiry dates are shown in this time zone."
+        description={t(
+          'Course deadlines, assessment dates and expiry dates are shown in this time zone.',
+        )}
       >
         <Controller
           control={control}
@@ -162,16 +183,16 @@ function PreferencesForm({ preferences }) {
       </FormField>
 
       <fieldset className="grid gap-4">
-        <legend className="mb-1 text-sm font-medium">Learning</legend>
+        <legend className="mb-1 text-sm font-medium">{t('Learning')}</legend>
         {LEARNING_TOGGLES.map((t) => (
           <ToggleRow key={t.name} control={control} {...t} />
         ))}
       </fieldset>
 
       <fieldset className="grid gap-4">
-        <legend className="mb-1 text-sm font-medium">Email notifications</legend>
+        <legend className="mb-1 text-sm font-medium">{t('Email notifications')}</legend>
         <p className="-mt-2 text-sm text-muted-foreground">
-          Account and security emails (password, email changes) are always sent.
+          {t('Account and security emails (password, email changes) are always sent.')}
         </p>
         {EMAIL_TOGGLES.map((t) => (
           <ToggleRow key={t.name} control={control} {...t} />
@@ -180,7 +201,7 @@ function PreferencesForm({ preferences }) {
 
       <div>
         <SubmitButton pending={mutation.isPending} disabled={!isDirty}>
-          Save preferences
+          {t('Save preferences')}
         </SubmitButton>
       </div>
     </form>
@@ -193,9 +214,11 @@ export function PreferencesTab() {
     <Card>
       <CardHeader>
         <CardTitle>
-          <h2>Preferences</h2>
+          <h2>{t('Preferences')}</h2>
         </CardTitle>
-        <CardDescription>Language, time zone, captions and email notifications.</CardDescription>
+        <CardDescription>
+          {t('Language, time zone, captions and email notifications.')}
+        </CardDescription>
       </CardHeader>
       <CardContent>{me && <PreferencesForm preferences={me.preferences} />}</CardContent>
     </Card>

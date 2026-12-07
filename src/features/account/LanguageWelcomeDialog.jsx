@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Languages } from 'lucide-react'
@@ -44,10 +45,10 @@ export function LanguageWelcomeDialog() {
       if (current !== me.preferences?.languageCode) {
         await mutation.mutateAsync({ languageCode: current })
       }
-      toast.success('Language saved')
+      toast.success(t('Language saved'))
       close()
     } catch (error) {
-      toast.error(toApiError(error).message)
+      toast.error(t(toApiError(error).message))
     }
   }
 
@@ -57,14 +58,15 @@ export function LanguageWelcomeDialog() {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Languages className="size-5 text-primary" aria-hidden="true" />
-            Choose your language
+            {t('Choose your language')}
           </DialogTitle>
           <DialogDescription>
-            Courses and emails will use this language when it is available. You can change it any
-            time in Settings.
+            {t(
+              'Courses and emails will use this language when it is available. You can change it any time in Settings.',
+            )}
           </DialogDescription>
         </DialogHeader>
-        <div role="radiogroup" aria-label="Language" className="grid gap-2 sm:grid-cols-2">
+        <div role="radiogroup" aria-label={t('Language')} className="grid gap-2 sm:grid-cols-2">
           {options.map((language) => {
             const checked = language.code === current
             return (
@@ -89,10 +91,10 @@ export function LanguageWelcomeDialog() {
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={close}>
-            Not now
+            {t('Not now')}
           </Button>
           <Button onClick={save} disabled={mutation.isPending} aria-busy={mutation.isPending}>
-            Continue
+            {t('Continue')}
           </Button>
         </DialogFooter>
       </DialogContent>

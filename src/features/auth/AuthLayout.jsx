@@ -1,5 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Logo } from '@/components/Logo'
+import { LanguageToggle } from '@/i18n/LanguageToggle'
 import { ThemeToggle } from '@/theme/ThemeToggle'
 
 /**
@@ -9,7 +10,10 @@ import { ThemeToggle } from '@/theme/ThemeToggle'
 export function AuthLayout({ title, description, children, label }) {
   return (
     <main className="relative flex min-h-svh flex-col items-center justify-center bg-sidebar px-4 py-10 text-sidebar-foreground">
-      <ThemeToggle className="absolute top-4 right-4 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring/60 dark:hover:bg-sidebar-accent" />
+      <div className="absolute top-4 right-4 flex gap-1">
+        <LanguageToggle className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring/60 dark:hover:bg-sidebar-accent" />
+        <ThemeToggle className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring/60 dark:hover:bg-sidebar-accent" />
+      </div>
       <div className="mb-8">
         <Logo label={label} />
       </div>

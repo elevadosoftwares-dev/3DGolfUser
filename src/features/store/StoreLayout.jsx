@@ -6,8 +6,10 @@ import { FullPageLoader } from '@/components/FullPageLoader'
 import { Logo } from '@/components/Logo'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { LanguageToggle } from '@/i18n/LanguageToggle'
 import { ThemeToggle } from '@/theme/ThemeToggle'
 import { CartLink } from './components'
+import { t } from '@/i18n'
 
 const ON_DARK =
   'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring/60 dark:hover:bg-sidebar-accent'
@@ -22,7 +24,7 @@ function PublicStoreShell() {
         href="#main"
         className="sr-only z-50 rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
-        Skip to content
+        {t('Skip to content')}
       </a>
       <header className="sticky top-0 z-30 border-b border-sidebar-border bg-sidebar text-sidebar-foreground">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-4 md:px-8">
@@ -30,9 +32,10 @@ function PublicStoreShell() {
             to="/explore"
             className="mr-2 rounded-md focus-visible:ring-[3px] focus-visible:ring-sidebar-ring/60 focus-visible:outline-none"
           >
-            <Logo label="Courses" />
+            {/* The label doesn't fit beside the cart and Sign up on phones. */}
+            <Logo label={t('Courses')} labelClassName="hidden sm:inline-block" />
           </Link>
-          <nav aria-label="Main" className="hidden sm:block">
+          <nav aria-label={t('Main')} className="hidden sm:block">
             <NavLink
               to="/explore"
               className={({ isActive }) =>
@@ -43,20 +46,21 @@ function PublicStoreShell() {
                 )
               }
             >
-              Explore courses
+              {t('Explore courses')}
             </NavLink>
           </nav>
           <div className="ml-auto flex items-center gap-1">
             <CartLink className={ON_DARK} />
+            <LanguageToggle className={ON_DARK} />
             <ThemeToggle className={ON_DARK} />
             <Button asChild variant="ghost" className={cn('hidden sm:inline-flex', ON_DARK)}>
-              <Link to={loginUrl(next)}>Log in</Link>
+              <Link to={loginUrl(next)}>{t('Log in')}</Link>
             </Button>
             <Button
               asChild
               className="bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
             >
-              <Link to="/register">Sign up</Link>
+              <Link to="/register">{t('Sign up')}</Link>
             </Button>
           </div>
         </div>
@@ -68,15 +72,15 @@ function PublicStoreShell() {
       </main>
       <footer className="border-t px-4 py-6 text-sm text-muted-foreground md:px-8">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-4 gap-y-2">
-          <span>© {new Date().getFullYear()} 3D Golf Decoded</span>
+          <span>{t('© {fullYear} 3D Golf Decoded', { fullYear: new Date().getFullYear() })}</span>
           <Link to="/legal/terms" className="hover:text-foreground hover:underline">
-            Terms
+            {t('Terms')}
           </Link>
-          <Link to="/legal/privacy" className="hover:text-foreground hover:underline">
-            Privacy
+          <Link to="/legal/privacy-policy" className="hover:text-foreground hover:underline">
+            {t('Privacy')}
           </Link>
           <Link to={loginUrl(next)} className="hover:text-foreground hover:underline sm:hidden">
-            Log in
+            {t('Log in')}
           </Link>
         </div>
       </footer>
@@ -92,7 +96,7 @@ export function StoreLayout() {
   const { status } = useAuth()
   const me = useMe()
   if (status === 'loading' || (status === 'authenticated' && !me)) {
-    return <FullPageLoader label="Loading…" />
+    return <FullPageLoader label={t('Loading…')} />
   }
   return status === 'authenticated' ? <AppShell /> : <PublicStoreShell />
 }

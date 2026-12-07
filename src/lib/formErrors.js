@@ -7,6 +7,7 @@
  */
 import { toast } from 'sonner'
 import { ErrorCodes, toApiError } from '@/api/errors'
+import { t } from '@/i18n'
 
 /**
  * @typedef {object} FieldError
@@ -41,22 +42,30 @@ export function mapApiError(rawError, { fields = [], codeFields = {}, fieldAlias
     for (const detail of error.details) {
       const field = fieldAliases[detail.field] ?? detail.field
       if (known.has(field) && !fieldErrors.some((f) => f.field === field)) {
-        fieldErrors.push({ field, message: detail.message })
+        fieldErrors.push({ field, message: t(detail.message) })
       } else if (!known.has(field)) {
-        unmatched.push(detail.field ? `${detail.field}: ${detail.message}` : detail.message)
+        unmatched.push(detail.field ? `${detail.field}: ${t(detail.message)}` : t(detail.message))
       }
     }
     const formMessage =
-      unmatched.length > 0 ? unmatched.join('; ') : fieldErrors.length === 0 ? error.message : null
+      unmatched.length > 0
+        ? unmatched.join('; ')
+        : fieldErrors.length === 0
+          ? t(error.message)
+          : null
     return { fieldErrors, formMessage, error }
   }
 
   const codeField = codeFields[error.code]
   if (codeField) {
-    return { fieldErrors: [{ field: codeField, message: error.message }], formMessage: null, error }
+    return {
+      fieldErrors: [{ field: codeField, message: t(error.message) }],
+      formMessage: null,
+      error,
+    }
   }
 
-  return { fieldErrors: [], formMessage: error.message, error }
+  return { fieldErrors: [], formMessage: t(error.message), error }
 }
 
 /**

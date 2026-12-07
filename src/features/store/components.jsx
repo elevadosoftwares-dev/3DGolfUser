@@ -1,3 +1,4 @@
+import { t, tn } from '@/i18n'
 import { Link } from 'react-router-dom'
 import { Award, BookOpen, Clock, PlayCircle, ShoppingCart } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -22,12 +23,14 @@ export function PriceTag({ course, className }) {
   const price = priceIn(course, currency)
   if (!price) {
     return (
-      <span className={cn('text-sm text-muted-foreground', className)}>Not sold in {currency}</span>
+      <span className={cn('text-sm text-muted-foreground', className)}>
+        {t('Not sold in {currency}', { currency: currency })}
+      </span>
     )
   }
   return (
     <span className={cn('font-heading font-semibold tabular-nums', className)}>
-      {price.amountMinor === 0 ? 'Free' : formatMoney(price.amountMinor, currency)}
+      {price.amountMinor === 0 ? t('Free') : formatMoney(price.amountMinor, currency)}
     </span>
   )
 }
@@ -38,7 +41,7 @@ export function CurrencySelect({ className, id = 'currency' }) {
   if (CURRENCIES.length < 2) return null
   return (
     <Select value={currency} onValueChange={cartActions.setCurrency}>
-      <SelectTrigger id={id} className={cn('w-28', className)} aria-label="Currency">
+      <SelectTrigger id={id} className={cn('w-28', className)} aria-label={t('Currency')}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -64,7 +67,7 @@ export function CartLink({ className, onClick }) {
         'relative inline-flex size-10 items-center justify-center rounded-md transition-colors focus-visible:ring-[3px] focus-visible:ring-sidebar-ring/60 focus-visible:outline-none',
         className,
       )}
-      aria-label={count ? `Cart, ${count} course${count === 1 ? '' : 's'}` : 'Cart'}
+      aria-label={count ? tn(count, 'Cart, {count} course', 'Cart, {count} courses') : t('Cart')}
     >
       <ShoppingCart className="size-5" aria-hidden="true" />
       {count > 0 && (
@@ -126,7 +129,8 @@ export function CourseCard({ course, owned = false }) {
         )}
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1">
-            <BookOpen className="size-3.5" aria-hidden="true" /> {course.stats.lessonCount} lessons
+            <BookOpen className="size-3.5" aria-hidden="true" />{' '}
+            {t('{lessonCount} lessons', { lessonCount: course.stats.lessonCount })}
           </span>
           {duration && (
             <span className="inline-flex items-center gap-1">
@@ -135,21 +139,21 @@ export function CourseCard({ course, owned = false }) {
           )}
           {course.certificate && (
             <span className="inline-flex items-center gap-1">
-              <Award className="size-3.5" aria-hidden="true" /> Certificate
+              <Award className="size-3.5" aria-hidden="true" /> {t('Certificate')}
             </span>
           )}
         </p>
         <div className="mt-1 flex flex-wrap items-center gap-2">
           {owned ? (
             <Badge variant="outline" className="border-transparent bg-success-soft text-success">
-              Enrolled
+              {t('Enrolled')}
             </Badge>
           ) : (
             <PriceTag course={course} className="text-lg" />
           )}
           {course.previewLessonCount > 0 && !owned && (
             <Badge variant="outline" className="font-normal">
-              Free preview
+              {t('Free preview')}
             </Badge>
           )}
         </div>

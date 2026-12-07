@@ -1,3 +1,4 @@
+import { t, tn } from '@/i18n'
 import { useDeferredValue, useState } from 'react'
 import { Search } from 'lucide-react'
 import { PageHeader } from '@/components/PageHeader'
@@ -19,13 +20,15 @@ export function ExplorePage() {
   return (
     <div className="grid gap-6">
       <PageHeader
-        title="Explore courses"
-        description="Certification courses from 3D Golf Decoded. Start with the free preview lessons."
+        title={t('Explore courses')}
+        description={t(
+          'Certification courses from 3D Golf Decoded. Start with the free preview lessons.',
+        )}
       />
       <div className="flex flex-wrap items-end gap-3">
         <div className="grid flex-[1_1_16rem] gap-1.5">
           <Label htmlFor="course-search" className="sr-only">
-            Search courses
+            {t('Search courses')}
           </Label>
           <div className="relative">
             <Search
@@ -35,7 +38,7 @@ export function ExplorePage() {
             <Input
               id="course-search"
               type="search"
-              placeholder="Search courses"
+              placeholder={t('Search courses')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-9"
@@ -50,7 +53,7 @@ export function ExplorePage() {
         <ul
           className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
           aria-busy="true"
-          aria-label="Loading courses"
+          aria-label={t('Loading courses')}
         >
           {[0, 1, 2].map((i) => (
             <li key={i} className="overflow-hidden rounded-xl border bg-card">
@@ -67,17 +70,17 @@ export function ExplorePage() {
         <ErrorState
           error={catalog.error}
           onRetry={() => catalog.refetch()}
-          title="Couldn’t load the courses"
+          title={t('Couldn’t load the courses')}
         />
       ) : courses.length === 0 ? (
         <EmptyState
-          title={q ? `No courses match “${q}”` : 'No courses yet'}
-          description={q ? 'Try a different word.' : 'New courses will appear here.'}
+          title={q ? `No courses match “${q}”` : t('No courses yet')}
+          description={q ? t('Try a different word.') : t('New courses will appear here.')}
         />
       ) : (
         <>
           <p className="text-sm text-muted-foreground" role="status">
-            {courses.length} course{courses.length === 1 ? '' : 's'}
+            {tn(courses.length, '{count} course', '{count} courses')}
           </p>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {courses.map((c) => (

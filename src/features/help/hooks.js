@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { getPublicPage, listFaqs } from '@/api/endpoints/public'
-import { useMe } from '@/auth/authContext'
+import { useContentLanguage } from '@/features/store/hooks'
 
 /** FAQs in the student's language (falls back to the default language). */
 export function useFaqs() {
-  const language = useMe()?.preferences?.languageCode
+  const language = useContentLanguage()
   return useQuery({
     queryKey: ['public', 'faqs', language ?? null],
     queryFn: () => listFaqs(language),

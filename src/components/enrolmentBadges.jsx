@@ -1,10 +1,26 @@
+import { t } from '@/i18n'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 
 const STATUS = {
-  active: { label: 'Active', className: 'border-transparent bg-success-soft text-success' },
-  expired: { label: 'Expired', className: 'border-transparent bg-warning-soft text-warning' },
-  revoked: { label: 'Revoked', className: 'border-transparent bg-destructive/10 text-destructive' },
+  active: {
+    get label() {
+      return t('Active')
+    },
+    className: 'border-transparent bg-success-soft text-success',
+  },
+  expired: {
+    get label() {
+      return t('Expired')
+    },
+    className: 'border-transparent bg-warning-soft text-warning',
+  },
+  revoked: {
+    get label() {
+      return t('Revoked')
+    },
+    className: 'border-transparent bg-destructive/10 text-destructive',
+  },
 }
 
 /**
@@ -20,7 +36,7 @@ export function EnrolmentStatusBadge({ status, completed }) {
       </Badge>
       {completed && (
         <Badge variant="outline" className="border-transparent bg-primary/10 text-primary">
-          Completed
+          {t('Completed')}
         </Badge>
       )}
     </span>
@@ -34,7 +50,11 @@ export function EnrolmentStatusBadge({ status, completed }) {
 export function ProgressBar({ progress, className, showCount = false }) {
   const { percent, completedLessons, totalLessons } = progress
   const text = showCount
-    ? `${percent}% · ${completedLessons} of ${totalLessons} lessons`
+    ? t('{percent}% · {completedLessons} of {totalLessons} lessons', {
+        percent,
+        completedLessons,
+        totalLessons,
+      })
     : `${percent}%`
   return (
     <span className={cn('flex min-w-0 items-center gap-2', className)}>
@@ -43,7 +63,10 @@ export function ProgressBar({ progress, className, showCount = false }) {
         aria-valuenow={percent}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label={`${completedLessons} of ${totalLessons} lessons completed`}
+        aria-label={t('{completedLessons} of {totalLessons} lessons completed', {
+          completedLessons: completedLessons,
+          totalLessons: totalLessons,
+        })}
         className="h-2 w-full min-w-12 overflow-hidden rounded-full bg-muted"
       >
         <span

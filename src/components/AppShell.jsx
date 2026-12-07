@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
@@ -29,6 +30,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/
 import { LanguageWelcomeDialog } from '@/features/account/LanguageWelcomeDialog'
 import { CartLink } from '@/features/store/components'
 import { cn } from '@/lib/utils'
+import { LanguageToggle } from '@/i18n/LanguageToggle'
 import { ThemeToggle } from '@/theme/ThemeToggle'
 
 /** Ghost icon buttons placed on the (always dark) sidebar. */
@@ -36,19 +38,62 @@ const SIDEBAR_ICON_BUTTON =
   'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring/60 dark:hover:bg-sidebar-accent'
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/courses', label: 'My courses', icon: BookOpen },
-  { to: '/certificates', label: 'Certificates', icon: Award },
-  { to: '/explore', label: 'Explore courses', icon: Compass },
-  { to: '/orders', label: 'Orders', icon: Receipt },
-  { to: '/account', label: 'Settings', icon: Settings },
-  { to: '/help', label: 'Help & support', icon: CircleHelp },
+  {
+    to: '/',
+    get label() {
+      return t('Dashboard')
+    },
+    icon: LayoutDashboard,
+    end: true,
+  },
+  {
+    to: '/courses',
+    get label() {
+      return t('My courses')
+    },
+    icon: BookOpen,
+  },
+  {
+    to: '/certificates',
+    get label() {
+      return t('Certificates')
+    },
+    icon: Award,
+  },
+  {
+    to: '/explore',
+    get label() {
+      return t('Explore courses')
+    },
+    icon: Compass,
+  },
+  {
+    to: '/orders',
+    get label() {
+      return t('Orders')
+    },
+    icon: Receipt,
+  },
+  {
+    to: '/account',
+    get label() {
+      return t('Settings')
+    },
+    icon: Settings,
+  },
+  {
+    to: '/help',
+    get label() {
+      return t('Help & support')
+    },
+    icon: CircleHelp,
+  },
 ]
 
 /** @param {{ onNavigate?: () => void }} props */
 function SidebarNav({ onNavigate }) {
   return (
-    <nav aria-label="Main" className="grid gap-1 px-3">
+    <nav aria-label={t('Main')} className="grid gap-1 px-3">
       {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
         <NavLink
           key={to}
@@ -98,7 +143,10 @@ function UserMenu({ onNavigate }) {
         <Button
           variant="ghost"
           className="h-auto min-w-0 flex-1 justify-start gap-3 px-3 py-2 text-left text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-sidebar-ring/60 dark:hover:bg-sidebar-accent"
-          aria-label={`Account menu for ${me?.firstName} ${me?.lastName}`}
+          aria-label={t('Account menu for {firstName} {lastName}', {
+            firstName: me?.firstName,
+            lastName: me?.lastName,
+          })}
         >
           <Avatar className="size-9 shrink-0" aria-hidden="true">
             {me?.avatarUrl && <AvatarImage src={me.avatarUrl} alt="" />}
@@ -129,10 +177,10 @@ function UserMenu({ onNavigate }) {
             navigate('/account')
           }}
         >
-          <UserCircle aria-hidden="true" /> Profile & settings
+          <UserCircle aria-hidden="true" /> {t('Profile & settings')}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={handleLogout} disabled={loggingOut}>
-          <LogOut aria-hidden="true" /> {loggingOut ? 'Logging out…' : 'Log out'}
+          <LogOut aria-hidden="true" /> {loggingOut ? t('Logging out…') : t('Log out')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -152,6 +200,7 @@ function SidebarContents({ onNavigate }) {
       <div className="flex items-center gap-1 border-t border-sidebar-border px-3 pt-3">
         <UserMenu onNavigate={onNavigate} />
         <CartLink className={SIDEBAR_ICON_BUTTON} onClick={onNavigate} />
+        <LanguageToggle side="top" className={SIDEBAR_ICON_BUTTON} />
         <ThemeToggle side="top" className={SIDEBAR_ICON_BUTTON} />
       </div>
     </div>
@@ -168,7 +217,7 @@ export function AppShell() {
         href="#main"
         className="sr-only z-50 rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
-        Skip to content
+        {t('Skip to content')}
       </a>
 
       <aside className="hidden border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:sticky lg:top-0 lg:block lg:h-svh">
@@ -180,8 +229,8 @@ export function AppShell() {
           side="left"
           className="w-72 border-sidebar-border bg-sidebar p-0 text-sidebar-foreground"
         >
-          <SheetTitle className="sr-only">Navigation</SheetTitle>
-          <SheetDescription className="sr-only">Main menu and account</SheetDescription>
+          <SheetTitle className="sr-only">{t('Navigation')}</SheetTitle>
+          <SheetDescription className="sr-only">{t('Main menu and account')}</SheetDescription>
           <SidebarContents onNavigate={() => setMobileOpen(false)} />
         </SheetContent>
       </Sheet>
@@ -193,13 +242,14 @@ export function AppShell() {
             size="icon"
             className={SIDEBAR_ICON_BUTTON}
             onClick={() => setMobileOpen(true)}
-            aria-label="Open navigation"
+            aria-label={t('Open navigation')}
             aria-expanded={mobileOpen}
           >
             <Menu aria-hidden="true" />
           </Button>
           <Logo />
           <CartLink className={cn('ml-auto', SIDEBAR_ICON_BUTTON)} />
+          <LanguageToggle className={SIDEBAR_ICON_BUTTON} />
           <ThemeToggle className={SIDEBAR_ICON_BUTTON} />
         </header>
         <main id="main" tabIndex={-1} className="flex-1 px-4 py-6 outline-none md:px-8 md:py-8">

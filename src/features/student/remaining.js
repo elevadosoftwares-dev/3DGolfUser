@@ -4,6 +4,8 @@
  * @module features/student/remaining
  */
 
+import { t, tn } from '@/i18n'
+
 const DAY_MS = 24 * 60 * 60 * 1000
 
 /**
@@ -27,18 +29,18 @@ export function daysLeft(expiresAt, now = new Date()) {
 export function accessSummary(course, formatDay, now = new Date()) {
   const days = daysLeft(course.expiresAt, now)
   if (days === null)
-    return { value: 'No expiry', detail: 'Access does not end', ended: false, soon: false }
+    return { value: t('No expiry'), detail: t('Access does not end'), ended: false, soon: false }
   if (course.status === 'expired' || days === 0) {
     return {
-      value: 'Ended',
-      detail: `Access ended ${formatDay(course.expiresAt)}`,
+      value: t('Ended'),
+      detail: t('Access ended {day}', { day: formatDay(course.expiresAt) }),
       ended: true,
       soon: false,
     }
   }
   return {
-    value: days === 1 ? '1 day left' : `${days} days left`,
-    detail: `Until ${formatDay(course.expiresAt)}`,
+    value: days === 1 ? t('1 day left') : t('{days} days left', { days: days }),
+    detail: t('Until {day}', { day: formatDay(course.expiresAt) }),
     ended: false,
     soon: days <= 14,
   }
@@ -51,8 +53,16 @@ export function accessSummary(course, formatDay, now = new Date()) {
 export function lessonsSummary(progress) {
   const left = Math.max(0, progress.totalLessons - progress.completedLessons)
   return {
-    value: left === 0 ? 'All done' : left === 1 ? '1 lesson left' : `${left} lessons left`,
-    detail: `${progress.completedLessons} of ${progress.totalLessons} complete`,
+    value:
+      left === 0
+        ? t('All done')
+        : left === 1
+          ? t('1 lesson left')
+          : t('{left} lessons left', { left: left }),
+    detail: t('{completedLessons} of {totalLessons} complete', {
+      completedLessons: progress.completedLessons,
+      totalLessons: progress.totalLessons,
+    }),
     left,
   }
 }
@@ -65,13 +75,26 @@ export function lessonsSummary(progress) {
 export function assessmentsSummary(assessments) {
   const required = assessments.filter((a) => a.isRequired)
   const left = required.filter((a) => a.eligibility.status !== 'passed').length
-  if (assessments.length === 0) return { value: 'None', detail: 'No assessments yet', left: 0 }
+  if (assessments.length === 0)
+    return { value: t('None'), detail: t('No assessments yet'), left: 0 }
   if (required.length === 0) {
-    return { value: 'None required', detail: `${assessments.length} optional`, left: 0 }
+    return {
+      value: t('None required'),
+      detail: t('{length} optional', { length: assessments.length }),
+      left: 0,
+    }
   }
   return {
-    value: left === 0 ? 'All passed' : left === 1 ? '1 to pass' : `${left} to pass`,
-    detail: `${required.length - left} of ${required.length} required passed`,
+    value:
+      left === 0
+        ? t('All passed')
+        : left === 1
+          ? t('1 to pass')
+          : t('{left} to pass', { left: left }),
+    detail: t('{value} of {length} required passed', {
+      value: required.length - left,
+      length: required.length,
+    }),
     left,
   }
 }
@@ -82,10 +105,17 @@ export function assessmentsSummary(assessments) {
  */
 export function attemptsLeftText(e) {
   if (e.attemptsAllowed === null || e.attemptsAllowed === undefined) {
-    return e.attemptsUsed ? `${e.attemptsUsed} used · no limit` : 'No attempt limit'
+    return e.attemptsUsed
+      ? t('{attemptsUsed} used · no limit', { attemptsUsed: e.attemptsUsed })
+      : t('No attempt limit')
   }
   const left = Math.max(0, e.attemptsAllowed - e.attemptsUsed)
-  return `${left} of ${e.attemptsAllowed} attempt${e.attemptsAllowed === 1 ? '' : 's'} left`
+  return tn(
+    e.attemptsAllowed,
+    '{left} of {count} attempt left',
+    '{left} of {count} attempts left',
+    { left },
+  )
 }
 
 /**
@@ -97,28 +127,28 @@ export function attemptsLeftText(e) {
 export function eligibilityForStudent(e, formatDay) {
   switch (e.status) {
     case 'available':
-      return 'Ready to start'
+      return t('Ready to start')
     case 'retake_available':
-      return e.feePaid ? 'You can retake it now (retake fee paid)' : 'You can retake it now'
+      return e.feePaid ? t('You can retake it now (retake fee paid)') : t('You can retake it now')
     case 'in_progress':
-      return 'You have an attempt open'
+      return t('You have an attempt open')
     case 'awaiting_grading':
-      return 'Your answers are being marked'
+      return t('Your answers are being marked')
     case 'passed':
-      return 'Passed'
+      return t('Passed')
     case 'locked':
-      return 'Opens when you finish the lessons'
+      return t('Opens when you finish the lessons')
     case 'no_attempts_left':
-      return 'No attempts left. Contact 3D Golf for help'
+      return t('No attempts left. Contact 3D Golf for help')
     case 'waiting':
-      return `You can retake it from ${formatDay(e.nextAvailableAt)}`
+      return t('You can retake it from {day}', { day: formatDay(e.nextAvailableAt) })
     case 'deadline_passed':
-      return `The retake period ended ${formatDay(e.retakeDeadline)}`
+      return t('The retake period ended {day}', { day: formatDay(e.retakeDeadline) })
     case 'fee_required':
-      return 'A retake fee is needed. Pay 3D Golf to unlock your retake'
+      return t('A retake fee is needed. Pay 3D Golf to unlock your retake')
     case 'no_access':
-      return 'Your access to this course has ended'
+      return t('Your access to this course has ended')
     default:
-      return 'Not open at the moment'
+      return t('Not open at the moment')
   }
 }

@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 /**
  * Minimal user-agent parsing for the sessions list ("Chrome on Windows").
  * Written in-house: ua-parser-js v2 is AGPL-licensed.
@@ -63,6 +64,6 @@ export function describeUserAgent(ua) {
   const { browser, browserVersion, os } = parseUserAgent(ua)
   if (browser && os) return `${browser}${browserVersion ? ` ${browserVersion}` : ''} on ${os}`
   if (browser) return `${browser}${browserVersion ? ` ${browserVersion}` : ''}`
-  if (os) return `Browser on ${os}`
+  if (os) return t('Browser on {os}', { os })
   return ua ? ua.slice(0, 60) : 'Unknown device'
 }

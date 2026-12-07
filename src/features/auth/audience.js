@@ -1,4 +1,5 @@
 import { studentAuth } from '@/api/endpoints/auth'
+import { t } from '@/i18n'
 
 /**
  * Settings shared by the public account pages opened from email links
@@ -10,12 +11,21 @@ import { studentAuth } from '@/api/endpoints/auth'
 export const AUDIENCES = {
   student: {
     api: studentAuth,
-    label: 'Student',
+    get label() {
+      return t('Student')
+    },
     /** where "back" links go */
-    home: { to: '/login', label: 'Back to login' },
+    home: {
+      to: '/login',
+      get label() {
+        return t('Back to login')
+      },
+    },
     forgotPath: '/forgot-password',
     /** where to go after setting a password */
     afterPassword: '/login',
-    accountName: '3D Golf account',
+    get accountName() {
+      return t('3D Golf account')
+    },
   },
 }

@@ -1,3 +1,4 @@
+import { t, tn } from '@/i18n'
 import { Link } from 'react-router-dom'
 import { Award, CalendarClock, ClipboardCheck, PlayCircle } from 'lucide-react'
 import { EnrolmentStatusBadge, ProgressBar } from '@/components/enrolmentBadges'
@@ -47,7 +48,9 @@ function Figure({ icon: Icon, label, value, detail, tone, children }) {
 /** The certificate earned in a course, on its card. */
 function CertificateRow({ certificate, formatDay }) {
   const text = {
-    active: certificate.expiresAt ? `valid until ${formatDay(certificate.expiresAt)}` : 'valid',
+    active: certificate.expiresAt
+      ? t('valid until {day}', { day: formatDay(certificate.expiresAt) })
+      : t('valid'),
     expired: `expired ${formatDay(certificate.expiresAt)}`,
     revoked: 'revoked',
   }[certificate.status]
@@ -56,7 +59,7 @@ function CertificateRow({ certificate, formatDay }) {
       <div className="grid min-w-0 gap-0.5 text-sm">
         <span className="flex items-center gap-2 font-medium">
           <Award className="size-4 shrink-0 text-primary" aria-hidden="true" />
-          Certificate <span className="font-mono">{certificate.number}</span>
+          {t('Certificate')} <span className="font-mono">{certificate.number}</span>
         </span>
         <span
           className={cn(
@@ -64,7 +67,7 @@ function CertificateRow({ certificate, formatDay }) {
             certificate.status === 'revoked' && 'text-destructive',
           )}
         >
-          Awarded {formatDay(certificate.awardedAt)} · {text}
+          {t('Awarded {day} · {text}', { day: formatDay(certificate.awardedAt), text: text })}
         </span>
         {certificate.status !== 'revoked' && <VerifyLink certificate={certificate} />}
       </div>
@@ -105,14 +108,14 @@ function CourseCard({ course, certificate, formatDay }) {
       <dl className="grid gap-3 sm:grid-cols-3">
         <Figure
           icon={CalendarClock}
-          label="Access"
+          label={t('Access')}
           value={access.value}
           detail={access.detail}
           tone={access.ended ? 'bad' : access.soon ? 'warn' : undefined}
         />
         <Figure
           icon={PlayCircle}
-          label="Lessons"
+          label={t('Lessons')}
           value={lessons.value}
           detail={lessons.detail}
           tone={lessons.left === 0 ? 'good' : undefined}
@@ -121,15 +124,18 @@ function CourseCard({ course, certificate, formatDay }) {
         </Figure>
         <Figure
           icon={ClipboardCheck}
-          label="Assessments"
+          label={t('Assessments')}
           value={tests ? tests.value : assessments.isError ? '–' : '…'}
-          detail={tests ? tests.detail : assessments.isError ? 'Could not load' : 'Loading'}
+          detail={tests ? tests.detail : assessments.isError ? t('Could not load') : t('Loading')}
           tone={tests && tests.left === 0 && list.some((a) => a.isRequired) ? 'good' : undefined}
         />
       </dl>
 
       {list.length > 0 && (
-        <ul className="grid gap-2" aria-label={`Assessments in ${course.title}`}>
+        <ul
+          className="grid gap-2"
+          aria-label={t('Assessments in {title}', { title: course.title })}
+        >
           {list.map((a) => {
             const passed = a.eligibility.status === 'passed'
             return (
@@ -146,12 +152,15 @@ function CourseCard({ course, certificate, formatDay }) {
                       {a.title}
                     </Link>
                     <Badge variant="outline" className="font-normal">
-                      {a.isRequired ? 'Required' : 'Optional'}
+                      {a.isRequired ? t('Required') : t('Optional')}
                     </Badge>
                   </span>
                   <span className={cn('text-muted-foreground', passed && 'text-success')}>
                     {eligibilityForStudent(a.eligibility, formatDay)}
-                    {a.bestResult && ` · best score ${a.bestResult.scorePercent}%`}
+                    {a.bestResult &&
+                      t(' · best score {scorePercent}%', {
+                        scorePercent: a.bestResult.scorePercent,
+                      })}
                   </span>
                 </div>
                 {!passed && (
@@ -172,13 +181,17 @@ function CourseCard({ course, certificate, formatDay }) {
           <Button asChild>
             <Link to={coursePath}>
               <PlayCircle aria-hidden="true" />
-              {lessons.left === 0 ? 'Open course' : started ? 'Continue course' : 'Start course'}
+              {lessons.left === 0
+                ? t('Open course')
+                : started
+                  ? t('Continue course')
+                  : t('Start course')}
               <span className="sr-only">: {course.title}</span>
             </Link>
           </Button>
         ) : (
           <p className="text-sm text-muted-foreground">
-            Your access has ended. Contact 3D Golf to renew it.
+            {t('Your access has ended. Contact 3D Golf to renew it.')}
           </p>
         )}
       </div>
@@ -202,17 +215,18 @@ export function StudentCoursesPage() {
     <StudentShell errors={[courses.error]}>
       <div className="grid gap-1">
         <h1 className="text-2xl font-semibold">
-          {me.data ? `Hi ${me.data.firstName}, here are your courses` : 'My courses'}
+          {me.data ? `Hi ${me.data.firstName}, here are your courses` : t('My courses')}
         </h1>
         {courses.isSuccess && list.length > 0 && (
           <p className="text-muted-foreground">
-            {list.length} course{list.length === 1 ? '' : 's'} · {active} with access now
+            {tn(list.length, '{count} course', '{count} courses')}{' '}
+            {t('· {active} with access now', { active: active })}
           </p>
         )}
       </div>
 
       {courses.isPending ? (
-        <div className="grid gap-4" aria-busy="true" aria-label="Loading courses">
+        <div className="grid gap-4" aria-busy="true" aria-label={t('Loading courses')}>
           <Skeleton className="h-48 w-full" />
           <Skeleton className="h-48 w-full" />
         </div>
@@ -220,16 +234,16 @@ export function StudentCoursesPage() {
         <ErrorState
           error={courses.error}
           onRetry={() => courses.refetch()}
-          title="Could not load your courses"
+          title={t('Could not load your courses')}
         />
       ) : list.length === 0 ? (
         <div className="rounded-xl border bg-card">
           <EmptyState
-            title="You’re not enrolled in any courses yet"
-            description="Courses you buy or are given access to appear here."
+            title={t('You’re not enrolled in any courses yet')}
+            description={t('Courses you buy or are given access to appear here.')}
           >
             <Button asChild className="mt-2">
-              <Link to="/explore">Explore courses</Link>
+              <Link to="/explore">{t('Explore courses')}</Link>
             </Button>
           </EmptyState>
         </div>

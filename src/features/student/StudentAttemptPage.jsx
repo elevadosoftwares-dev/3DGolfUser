@@ -1,3 +1,4 @@
+import { t, tn } from '@/i18n'
 import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
@@ -46,16 +47,17 @@ function SaveNote({ state }) {
   if (state.status === 'saving')
     return (
       <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-        <Loader2 className="size-3 animate-spin" aria-hidden="true" /> Saving…
+        <Loader2 className="size-3 animate-spin" aria-hidden="true" /> {t('Saving…')}
       </span>
     )
   if (state.status === 'error')
     return (
       <span className="inline-flex items-center gap-1 text-xs text-destructive" role="alert">
-        <AlertCircle className="size-3" aria-hidden="true" /> Not saved: {state.message}
+        <AlertCircle className="size-3" aria-hidden="true" />{' '}
+        {t('Not saved: {message}', { message: state.message })}
       </span>
     )
-  return <span className="text-xs text-success">Saved</span>
+  return <span className="text-xs text-success">{t('Saved')}</span>
 }
 
 /**
@@ -80,8 +82,9 @@ function QuestionInput({ question: q, index, total, answer, onAnswer, saveState,
     >
       <div id={legendId} className="grid gap-2">
         <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-          Question {index + 1} of {total} · {q.points} point{q.points === 1 ? '' : 's'}
-          {q.type === 'multiple' && ' · choose all that apply'}
+          {t('Question')} {index + 1}{' '}
+          {tn(q.points, 'of {total} · {count} point', 'of {total} · {count} points', { total })}
+          {q.type === 'multiple' && t(' · choose all that apply')}
         </span>
         <Markdown className="font-medium">{q.prompt}</Markdown>
       </div>
@@ -93,7 +96,7 @@ function QuestionInput({ question: q, index, total, answer, onAnswer, saveState,
           value={answer.text}
           onChange={(e) => onAnswer({ text: e.target.value }, { debounce: true })}
           onBlur={(e) => onAnswer({ text: e.target.value })}
-          placeholder="Type your answer"
+          placeholder={t('Type your answer')}
         />
       ) : q.type === 'multiple' ? (
         <div className="grid gap-2">
@@ -174,7 +177,7 @@ function TakingView({ attempt, readAt, backTo }) {
           const apiError = toApiError(error)
           if (CLOSED.includes(apiError.code)) {
             closed.current = true
-            toast.info(apiError.message)
+            toast.info(t(apiError.message))
             reload()
             refreshStudent()
             return
@@ -230,7 +233,7 @@ function TakingView({ attempt, readAt, backTo }) {
         refreshStudent()
         return
       }
-      toast.error(apiError.message)
+      toast.error(t(apiError.message))
       throw error
     } finally {
       setSubmitting(false)
@@ -245,7 +248,7 @@ function TakingView({ attempt, readAt, backTo }) {
   })
   useEffect(() => {
     if (!timeUp || closed.current) return
-    toast.info('Time is up. Submitting your answers…')
+    toast.info(t('Time is up. Submitting your answers…'))
     submitRef.current().catch(() => {})
   }, [timeUp])
 
@@ -253,12 +256,17 @@ function TakingView({ attempt, readAt, backTo }) {
 
   return (
     <>
-      <BackLink to={backTo}>Leave (answers are saved)</BackLink>
+      <BackLink to={backTo}>{t('Leave (answers are saved)')}</BackLink>
       <div className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center justify-between gap-2 border-b bg-background/95 px-4 py-3 backdrop-blur">
         <div className="grid">
-          <h1 className="text-lg font-semibold">Attempt {attempt.attemptNumber}</h1>
+          <h1 className="text-lg font-semibold">
+            {t('Attempt {attemptNumber}', { attemptNumber: attempt.attemptNumber })}
+          </h1>
           <span className="text-sm text-muted-foreground" aria-live="polite">
-            {answered} of {attempt.questions.length} answered
+            {t('{answered} of {length} answered', {
+              answered: answered,
+              length: attempt.questions.length,
+            })}
           </span>
         </div>
         {remaining !== null && (
@@ -277,7 +285,7 @@ function TakingView({ attempt, readAt, backTo }) {
       </div>
       {low && remaining > 0 && (
         <p className="text-sm font-medium text-destructive" role="alert">
-          Less than a minute left. Answers you’ve made are saved and will be submitted.
+          {t('Less than a minute left. Answers you’ve made are saved and will be submitted.')}
         </p>
       )}
 
@@ -302,34 +310,44 @@ function TakingView({ attempt, readAt, backTo }) {
           onClick={() => setConfirming(true)}
         >
           {submitting && <Loader2 className="animate-spin" aria-hidden="true" />}
-          Submit answers
+          {t('Submit answers')}
         </Button>
         <p className="text-sm text-muted-foreground">
-          Your answers are saved as you go. You can leave and come back
-          {remaining !== null ? ' while there is time left' : ''}.
+          {remaining !== null
+            ? t(
+                'Your answers are saved as you go. You can leave and come back while there is time left.',
+              )
+            : t('Your answers are saved as you go. You can leave and come back.')}
         </p>
       </div>
 
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}
-        title="Submit your answers?"
+        title={t('Submit your answers?')}
         description={
           <>
             <span>
-              You’ve answered {answered} of {attempt.questions.length} question
-              {attempt.questions.length === 1 ? '' : 's'}.
+              {tn(
+                attempt.questions.length,
+                'You’ve answered {answered} of {count} question.',
+                'You’ve answered {answered} of {count} questions.',
+                { answered },
+              )}
             </span>
             {unanswered > 0 && (
               <span className="font-medium text-warning">
-                {unanswered} question{unanswered === 1 ? ' is' : 's are'} unanswered and will score
-                0.
+                {tn(
+                  unanswered,
+                  '{count} question is unanswered and will score 0.',
+                  '{count} questions are unanswered and will score 0.',
+                )}
               </span>
             )}
-            <span>You can’t change your answers after submitting.</span>
+            <span>{t('You can’t change your answers after submitting.')}</span>
           </>
         }
-        confirmLabel="Submit"
+        confirmLabel={t('Submit')}
         pending={submitting}
         onConfirm={submit}
       />
@@ -346,7 +364,7 @@ function QuestionResult({ question: q, index }) {
     <li className="grid gap-3 rounded-xl border bg-card p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-          Question {index + 1}
+          {t('Question')} {index + 1}
         </span>
         <Badge
           variant="outline"
@@ -359,15 +377,17 @@ function QuestionResult({ question: q, index }) {
                 : 'bg-destructive/10 text-destructive',
           )}
         >
-          {q.pointsAwarded} of {q.points} point{q.points === 1 ? '' : 's'}
+          {tn(q.points, '{awarded} of {count} point', '{awarded} of {count} points', {
+            awarded: q.pointsAwarded,
+          })}
         </Badge>
       </div>
       <Markdown className="font-medium">{q.prompt}</Markdown>
       {q.type === 'text' ? (
         <div className="grid gap-1">
-          <span className="text-xs text-muted-foreground">Your answer</span>
+          <span className="text-xs text-muted-foreground">{t('Your answer')}</span>
           <p className="rounded-lg bg-muted/50 p-3 text-sm whitespace-pre-wrap wrap-anywhere">
-            {q.answer?.text || 'No answer'}
+            {q.answer?.text || t('No answer')}
           </p>
         </div>
       ) : (
@@ -390,26 +410,30 @@ function QuestionResult({ question: q, index }) {
                 <span className="flex shrink-0 flex-wrap justify-end gap-1 text-xs">
                   {picked && (
                     <span className={cn('font-medium', correct && !isRight && 'text-destructive')}>
-                      Your answer
+                      {t('Your answer')}
                     </span>
                   )}
-                  {isRight && <span className="font-medium text-success">Correct answer</span>}
+                  {isRight && (
+                    <span className="font-medium text-success">{t('Correct answer')}</span>
+                  )}
                 </span>
               </li>
             )
           })}
-          {chosen.size === 0 && <li className="text-sm text-muted-foreground">Not answered</li>}
+          {chosen.size === 0 && (
+            <li className="text-sm text-muted-foreground">{t('Not answered')}</li>
+          )}
         </ul>
       )}
       {q.explanation && (
         <div className="grid gap-1 rounded-lg bg-muted/50 p-3 text-sm">
-          <span className="text-xs font-medium text-muted-foreground">Explanation</span>
+          <span className="text-xs font-medium text-muted-foreground">{t('Explanation')}</span>
           <Markdown>{q.explanation}</Markdown>
         </div>
       )}
       {q.graderComment && (
         <div className="grid gap-1 rounded-lg bg-muted/50 p-3 text-sm">
-          <span className="text-xs font-medium text-muted-foreground">Marker’s comment</span>
+          <span className="text-xs font-medium text-muted-foreground">{t('Marker’s comment')}</span>
           <p className="whitespace-pre-wrap wrap-anywhere">{q.graderComment}</p>
         </div>
       )}
@@ -423,7 +447,7 @@ function ResultView({ attempt, backTo, assessmentPath }) {
   return (
     <>
       <BackLink to={assessmentPath ?? backTo}>
-        {assessmentPath ? 'Assessment' : 'My courses'}
+        {assessmentPath ? t('Assessment') : t('My courses')}
       </BackLink>
       <section
         className="grid justify-items-center gap-3 rounded-xl border bg-card p-6 text-center"
@@ -437,40 +461,42 @@ function ResultView({ attempt, backTo, assessmentPath }) {
               <XCircle className="size-12 text-destructive" aria-hidden="true" />
             )}
             <h1 id="result-title" className="text-2xl font-semibold">
-              {r.passed ? 'You passed' : 'Not passed this time'}
+              {r.passed ? t('You passed') : t('Not passed this time')}
             </h1>
             <p className="text-lg">{scoreText(r)}</p>
-            <p className="text-sm text-muted-foreground">Pass mark {r.passingScore}%</p>
+            <p className="text-sm text-muted-foreground">
+              {t('Pass mark {passingScore}%', { passingScore: r.passingScore })}
+            </p>
           </>
         ) : (
           <>
             <Hourglass className="size-12 text-primary" aria-hidden="true" />
             <h1 id="result-title" className="text-2xl font-semibold">
-              Answers submitted
+              {t('Answers submitted')}
             </h1>
             <p className="text-muted-foreground">{attempt.resultMessage}</p>
           </>
         )}
         {attempt.timedOut && (
           <p className="text-sm text-warning">
-            Time ran out, so your saved answers were submitted.
+            {t('Time ran out, so your saved answers were submitted.')}
           </p>
         )}
         <div className="flex flex-wrap justify-center gap-2 pt-2">
           {assessmentPath && (
             <Button asChild>
-              <Link to={assessmentPath}>Back to the assessment</Link>
+              <Link to={assessmentPath}>{t('Back to the assessment')}</Link>
             </Button>
           )}
           <Button asChild variant="outline">
-            <Link to={backTo}>{backTo === '/courses' ? 'My courses' : 'Course outline'}</Link>
+            <Link to={backTo}>{backTo === '/courses' ? t('My courses') : t('Course outline')}</Link>
           </Button>
         </div>
       </section>
       {attempt.questions?.length > 0 && (
         <section className="grid gap-3" aria-labelledby="answers-title">
           <h2 id="answers-title" className="text-lg font-semibold">
-            Your answers
+            {t('Your answers')}
           </h2>
           <ol className="grid gap-3">
             {attempt.questions.map((q, i) => (
@@ -496,7 +522,7 @@ export function StudentAttemptPage() {
   if (query.isPending) {
     return (
       <StudentShell>
-        <div className="grid gap-4" aria-busy="true" aria-label="Loading attempt">
+        <div className="grid gap-4" aria-busy="true" aria-label={t('Loading attempt')}>
           <Skeleton className="h-8 w-48" />
           <Skeleton className="h-40 w-full" />
           <Skeleton className="h-40 w-full" />
@@ -507,10 +533,10 @@ export function StudentAttemptPage() {
   if (query.isError) {
     return (
       <StudentShell errors={[query.error]}>
-        <BackLink to={backTo}>Back</BackLink>
+        <BackLink to={backTo}>{t('Back')}</BackLink>
         <ErrorState
           error={query.error}
-          title="Could not load the attempt"
+          title={t('Could not load the attempt')}
           onRetry={() => query.refetch()}
         />
       </StudentShell>

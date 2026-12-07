@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -46,7 +47,7 @@ export function ForgotPasswordPage({ audience = 'student' }) {
 
   if (sent) {
     return (
-      <AuthLayout title="Check your email" label={label}>
+      <AuthLayout title={t('Check your email')} label={label}>
         <div role="status" className="flex flex-col items-center gap-3 text-center">
           <MailCheck className="size-8 text-primary" aria-hidden="true" />
           <p>{SUCCESS_MESSAGE}</p>
@@ -61,15 +62,15 @@ export function ForgotPasswordPage({ audience = 'student' }) {
   return (
     <AuthLayout
       label={label}
-      title="Forgot your password?"
-      description="Enter your email and we'll send you a link to choose a new password."
+      title={t('Forgot your password?')}
+      description={t("Enter your email and we'll send you a link to choose a new password.")}
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-4">
-        <FormField id="email" label="Email" error={errors.email?.message}>
+        <FormField id="email" label={t('Email')} error={errors.email?.message}>
           <Input type="email" autoComplete="email" autoFocus {...register('email')} />
         </FormField>
         <SubmitButton pending={isSubmitting} className="w-full">
-          Send reset link
+          {t('Send reset link')}
         </SubmitButton>
         <Link
           to={home.to}

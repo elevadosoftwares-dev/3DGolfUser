@@ -5,6 +5,7 @@ import { RouterProvider } from 'react-router-dom'
 import { AuthProvider } from '@/auth/AuthProvider'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { UiLanguage } from '@/i18n/UiLanguage'
 import { queryClient } from '@/queryClient'
 import { router } from '@/routes'
 import { ThemeProvider } from '@/theme/ThemeProvider'
@@ -19,8 +20,10 @@ createRoot(document.getElementById('root')).render(
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <TooltipProvider>
-            <RouterProvider router={router} />
-            <Toaster position="top-right" richColors closeButton />
+            <UiLanguage>
+              <RouterProvider router={router} />
+              <Toaster position="top-right" richColors closeButton />
+            </UiLanguage>
           </TooltipProvider>
         </AuthProvider>
       </QueryClientProvider>

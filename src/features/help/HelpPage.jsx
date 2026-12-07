@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { Link } from 'react-router-dom'
 import { ChevronDown, FileText, Mail, Phone, ShieldCheck } from 'lucide-react'
 import { useMe } from '@/auth/authContext'
@@ -9,9 +10,24 @@ import { Markdown } from '@/features/student/Markdown'
 import { SUPPORT, useFaqs } from './hooks'
 
 const POLICIES = [
-  { slug: 'terms', label: 'Terms and conditions' },
-  { slug: 'privacy-policy', label: 'Privacy policy' },
-  { slug: 'refund-policy', label: 'Refund policy' },
+  {
+    slug: 'terms',
+    get label() {
+      return t('Terms and conditions')
+    },
+  },
+  {
+    slug: 'privacy-policy',
+    get label() {
+      return t('Privacy policy')
+    },
+  },
+  {
+    slug: 'refund-policy',
+    get label() {
+      return t('Refund policy')
+    },
+  },
 ]
 
 /** @param {{ faq: import('@/api/endpoints/public').PublicFaq }} props */
@@ -44,11 +60,12 @@ function SupportCard() {
       className="grid gap-3 rounded-xl border bg-card p-4 sm:p-5"
     >
       <h2 id="contact-title" className="text-lg font-semibold">
-        Contact support
+        {t('Contact support')}
       </h2>
       <p className="text-sm text-muted-foreground">
-        Can’t find an answer? Get in touch about your account, courses, payments or certificates.
-        You can also ask us to export or delete your personal data.
+        {t(
+          'Can’t find an answer? Get in touch about your account, courses, payments or certificates. You can also ask us to export or delete your personal data.',
+        )}
       </p>
       {SUPPORT.email || SUPPORT.phone ? (
         <ul className="grid gap-2 text-sm">
@@ -74,7 +91,9 @@ function SupportCard() {
           )}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">Support contact details are coming soon.</p>
+        <p className="text-sm text-muted-foreground">
+          {t('Support contact details are coming soon.')}
+        </p>
       )}
     </section>
   )
@@ -86,13 +105,13 @@ export function HelpPage() {
   return (
     <>
       <PageHeader
-        title="Help & support"
-        description="Answers to common questions and how to reach us."
+        title={t('Help & support')}
+        description={t('Answers to common questions and how to reach us.')}
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <section aria-labelledby="faq-title" className="grid gap-3">
           <h2 id="faq-title" className="text-lg font-semibold">
-            Frequently asked questions
+            {t('Frequently asked questions')}
           </h2>
           {faqs.isPending ? (
             <div className="grid gap-2" aria-busy="true">
@@ -104,11 +123,14 @@ export function HelpPage() {
             <ErrorState
               error={faqs.error}
               onRetry={() => faqs.refetch()}
-              title="Could not load FAQs"
+              title={t('Could not load FAQs')}
             />
           ) : faqs.data.length === 0 ? (
             <div className="rounded-xl border bg-card">
-              <EmptyState title="No FAQs yet" description="Contact support with any questions." />
+              <EmptyState
+                title={t('No FAQs yet')}
+                description={t('Contact support with any questions.')}
+              />
             </div>
           ) : (
             <div className="grid gap-2">
@@ -126,7 +148,7 @@ export function HelpPage() {
             className="grid gap-3 rounded-xl border bg-card p-4 sm:p-5"
           >
             <h2 id="policies-title" className="text-lg font-semibold">
-              Policies
+              {t('Policies')}
             </h2>
             <ul className="grid gap-1 text-sm">
               {POLICIES.map((p) => (
@@ -144,7 +166,7 @@ export function HelpPage() {
                   to="/verify"
                   className="touch-target inline-flex items-center gap-2 text-primary underline-offset-4 hover:underline"
                 >
-                  <ShieldCheck className="size-4" aria-hidden="true" /> Verify a certificate
+                  <ShieldCheck className="size-4" aria-hidden="true" /> {t('Verify a certificate')}
                 </Link>
               </li>
             </ul>

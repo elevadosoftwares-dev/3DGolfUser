@@ -1,3 +1,4 @@
+import { labels, t } from '@/i18n'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -21,17 +22,17 @@ const schema = z.object({
   password: z.string().min(1, 'Enter your password').max(200),
 })
 
-const REASON_MESSAGES = {
+const REASON_MESSAGES = labels({
   session: 'Your session has ended. Please log in again.',
   inactive: 'This account has been deactivated. Please contact support.',
-}
+})
 
 /** Messages for login errors, by code. */
-const LOGIN_ERRORS = {
+const LOGIN_ERRORS = labels({
   [ErrorCodes.INVALID_CREDENTIALS]: 'Incorrect email or password',
   [ErrorCodes.RATE_LIMITED]: 'Too many attempts, try again in a few minutes',
-  [ErrorCodes.ACCOUNT_INACTIVE]: REASON_MESSAGES.inactive,
-}
+  [ErrorCodes.ACCOUNT_INACTIVE]: 'This account has been deactivated. Please contact support.',
+})
 
 /**
  * Shown when the student tries to log in before verifying their email.
@@ -44,11 +45,13 @@ function VerifyFirstNotice({ email }) {
       <MailWarning aria-hidden="true" />
       <AlertDescription className="grid gap-2">
         <span>
-          Please verify your email address first. We sent a link to <strong>{email}</strong> when
-          you registered.
+          {t(
+            'Please verify your email address first. We sent a link to {email} when you registered.',
+            { email: <strong>{email}</strong> },
+          )}
         </span>
         {resend.isSuccess ? (
-          <span role="status">{resend.data.message}</span>
+          <span role="status">{t(resend.data.message)}</span>
         ) : (
           <Button
             type="button"
@@ -58,11 +61,11 @@ function VerifyFirstNotice({ email }) {
             disabled={resend.isPending}
             onClick={() => resend.mutate({ email })}
           >
-            {resend.isPending ? 'Sending…' : 'Send a new verification link'}
+            {resend.isPending ? t('Sending…') : t('Send a new verification link')}
           </Button>
         )}
         {resend.isError && (
-          <span className="text-destructive">{toApiError(resend.error).message}</span>
+          <span className="text-destructive">{t(toApiError(resend.error).message)}</span>
         )}
       </AlertDescription>
     </Alert>
@@ -111,12 +114,14 @@ export function LoginPage() {
     !formError &&
     !unverifiedEmail &&
     (REASON_MESSAGES[reason] ??
-      (registered ? 'Your account is ready once your email is verified. Then log in here.' : null))
+      (registered
+        ? t('Your account is ready once your email is verified. Then log in here.')
+        : null))
 
   return (
     <AuthLayout
-      title="Log in"
-      description="Continue your 3D Golf Decoded courses and certifications."
+      title={t('Log in')}
+      description={t('Continue your 3D Golf Decoded courses and certifications.')}
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-4">
         {notice && (
@@ -132,10 +137,10 @@ export function LoginPage() {
             <AlertDescription>{formError}</AlertDescription>
           </Alert>
         )}
-        <FormField id="email" label="Email" error={errors.email?.message}>
+        <FormField id="email" label={t('Email')} error={errors.email?.message}>
           <Input type="email" autoComplete="email" autoFocus {...register('email')} />
         </FormField>
-        <FormField id="password" label="Password" error={errors.password?.message}>
+        <FormField id="password" label={t('Password')} error={errors.password?.message}>
           <PasswordInput autoComplete="current-password" {...register('password')} />
         </FormField>
         <div className="flex justify-end">
@@ -143,32 +148,32 @@ export function LoginPage() {
             to="/forgot-password"
             className="touch-target text-sm text-primary underline-offset-4 hover:underline"
           >
-            Forgot your password?
+            {t('Forgot your password?')}
           </Link>
         </div>
         <SubmitButton pending={isSubmitting} className="w-full">
-          Log in
+          {t('Log in')}
         </SubmitButton>
         <p className="text-center text-sm text-muted-foreground">
-          New to 3D Golf?{' '}
+          {t('New to 3D Golf?')}{' '}
           <Link
             to="/register"
             className="touch-target font-medium text-primary underline-offset-4 hover:underline"
           >
-            Create an account
+            {t('Create an account')}
           </Link>
         </p>
         <p className="text-center text-xs text-muted-foreground">
           <Link to="/legal/terms" className="underline-offset-4 hover:underline">
-            Terms
+            {t('Terms')}
           </Link>{' '}
           ·{' '}
           <Link to="/legal/privacy-policy" className="underline-offset-4 hover:underline">
-            Privacy policy
+            {t('Privacy policy')}
           </Link>{' '}
           ·{' '}
           <Link to="/verify" className="underline-offset-4 hover:underline">
-            Verify a certificate
+            {t('Verify a certificate')}
           </Link>
         </p>
       </form>

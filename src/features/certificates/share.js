@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 /**
  * Share links for a certificate. Everything points at the public verification page, so
  * whoever opens the link can confirm the certificate is genuine.
@@ -21,7 +22,10 @@ export function verifyUrlFor(certificate, origin = window.location.origin) {
  */
 export function shareLinks(certificate, url) {
   const title = `${certificate.credentialName} – 3D Golf Decoded`
-  const text = `I earned the ${certificate.credentialName} from 3D Golf Decoded (certificate ${certificate.number}).`
+  const text = t('I earned the {credentialName} from 3D Golf Decoded (certificate {number}).', {
+    credentialName: certificate.credentialName,
+    number: certificate.number,
+  })
   const u = encodeURIComponent(url)
   return {
     title,
@@ -29,6 +33,6 @@ export function shareLinks(certificate, url) {
     linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${u}`,
     facebook: `https://www.facebook.com/sharer/sharer.php?u=${u}`,
     whatsapp: `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`,
-    email: `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${text}\n\nVerify it here: ${url}`)}`,
+    email: `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${text}\n\n${t('Verify it here: {url}', { url })}`)}`,
   }
 }

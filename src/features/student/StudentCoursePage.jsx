@@ -1,3 +1,4 @@
+import { labels, t, tn } from '@/i18n'
 import { Link, useParams } from 'react-router-dom'
 import {
   CheckCircle2,
@@ -38,7 +39,11 @@ function LessonIcon({ status }) {
   return <Circle className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
 }
 
-const STATUS_TEXT = { completed: 'Completed', in_progress: 'Started', not_started: 'Not started' }
+const STATUS_TEXT = labels({
+  completed: 'Completed',
+  in_progress: 'Started',
+  not_started: 'Not started',
+})
 const rowClass =
   'flex min-h-12 items-center gap-3 px-3 py-2.5 transition-colors hover:bg-accent/50 focus-visible:bg-accent/50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset'
 
@@ -56,7 +61,7 @@ function AssessmentRow({ courseId, assessment, formatDay }) {
           <span className="flex flex-wrap items-center gap-2 font-medium wrap-anywhere">
             {assessment.title}
             <Badge variant="outline" className="font-normal">
-              {assessment.isRequired ? 'Required' : 'Optional'}
+              {assessment.isRequired ? t('Required') : t('Optional')}
             </Badge>
           </span>
           <span className={cn('text-xs text-muted-foreground', passed && 'text-success')}>
@@ -88,13 +93,13 @@ function Announcements({ items, formatDay }) {
       aria-labelledby="course-announcements"
     >
       <h2 id="course-announcements" className="flex items-center gap-2 text-lg font-semibold">
-        <Megaphone className="size-5 text-primary" aria-hidden="true" /> Announcements
+        <Megaphone className="size-5 text-primary" aria-hidden="true" /> {t('Announcements')}
       </h2>
       <ul className="grid gap-3">{item(first)}</ul>
       {older.length > 0 && (
         <details className="group">
           <summary className="touch-target cursor-pointer text-sm text-primary">
-            {older.length} older announcement{older.length === 1 ? '' : 's'}
+            {tn(older.length, '{count} older announcement', '{count} older announcements')}
           </summary>
           <ul className="mt-3 grid gap-3 border-t pt-3">{older.map(item)}</ul>
         </details>
@@ -117,7 +122,7 @@ export function StudentCoursePage() {
   if (course.isPending) {
     return (
       <StudentShell>
-        <div className="grid gap-4" aria-busy="true" aria-label="Loading course">
+        <div className="grid gap-4" aria-busy="true" aria-label={t('Loading course')}>
           <Skeleton className="h-8 w-2/3" />
           <Skeleton className="h-24 w-full" />
           <Skeleton className="h-64 w-full" />
@@ -129,11 +134,13 @@ export function StudentCoursePage() {
     const apiError = toApiError(course.error)
     return (
       <StudentShell errors={[course.error]}>
-        <BackLink to="/courses">My courses</BackLink>
+        <BackLink to="/courses">{t('My courses')}</BackLink>
         <ErrorState
           error={course.error}
           title={
-            apiError.status === 403 ? 'You can’t open this course' : 'Could not load the course'
+            apiError.status === 403
+              ? t('You can’t open this course')
+              : t('Could not load the course')
           }
           onRetry={apiError.status === 403 ? undefined : () => course.refetch()}
         />
@@ -154,7 +161,7 @@ export function StudentCoursePage() {
 
   return (
     <StudentShell errors={[assessments.error]}>
-      <BackLink to="/courses">My courses</BackLink>
+      <BackLink to="/courses">{t('My courses')}</BackLink>
       <section
         className="grid gap-4 rounded-xl border bg-card p-4 sm:p-5"
         aria-labelledby="course-title"
@@ -164,16 +171,18 @@ export function StudentCoursePage() {
             {title}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {stats.moduleCount} module{stats.moduleCount === 1 ? '' : 's'} · {stats.lessonCount}{' '}
-            lesson{stats.lessonCount === 1 ? '' : 's'}
-            {stats.estimatedMinutes ? ` · about ${stats.estimatedMinutes} minutes` : ''} ·{' '}
-            {access.detail}
+            {tn(stats.moduleCount, '{count} module', '{count} modules')} ·{' '}
+            {tn(stats.lessonCount, '{count} lesson', '{count} lessons')}
+            {stats.estimatedMinutes
+              ? t(' · about {minutes} minutes', { minutes: stats.estimatedMinutes })
+              : ''}{' '}
+            · {access.detail}
           </p>
         </div>
         <ProgressBar progress={progress} showCount />
         {enrolment.completedAt && (
           <p className="text-sm font-medium text-success">
-            You finished every lesson on {formatDay(enrolment.completedAt)}.
+            {t('You finished every lesson on {day}.', { day: formatDay(enrolment.completedAt) })}
           </p>
         )}
         {target && (
@@ -182,10 +191,10 @@ export function StudentCoursePage() {
               <PlayCircle aria-hidden="true" />
               <span className="truncate">
                 {finished
-                  ? 'Review from the start'
+                  ? t('Review from the start')
                   : progress.completedLessons || resume?.positionSeconds
-                    ? 'Continue'
-                    : 'Start'}
+                    ? t('Continue')
+                    : t('Start')}
                 {!finished && `: ${target.lessonTitle}`}
               </span>
             </Link>
@@ -216,7 +225,11 @@ export function StudentCoursePage() {
                       </span>
                       <span className="text-xs text-muted-foreground">
                         {LESSON_TYPES[lesson.type] ?? lesson.type}
-                        {lesson.estimatedMinutes ? ` · ${lesson.estimatedMinutes} min` : ''}
+                        {lesson.estimatedMinutes
+                          ? t(' · {estimatedMinutes} min', {
+                              estimatedMinutes: lesson.estimatedMinutes,
+                            })
+                          : ''}
                         {' · '}
                         {STATUS_TEXT[lesson.progress.status]}
                       </span>
@@ -240,7 +253,7 @@ export function StudentCoursePage() {
       {end.length > 0 && (
         <section className="grid gap-2" aria-labelledby="final-assessments">
           <h2 id="final-assessments" className="text-lg font-semibold">
-            Assessments
+            {t('Assessments')}
           </h2>
           <ul className="divide-y overflow-hidden rounded-lg border bg-card">
             {end.map((a) => (
@@ -253,7 +266,9 @@ export function StudentCoursePage() {
 
       {assessments.isError && (
         <p className="text-sm text-destructive" role="alert">
-          Could not load the assessments. {toApiError(assessments.error).message}
+          {t('Could not load the assessments. {message}', {
+            message: toApiError(assessments.error).message,
+          })}
         </p>
       )}
     </StudentShell>

@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { Monitor, Moon, Sun } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -12,9 +13,27 @@ import { cn } from '@/lib/utils'
 import { useTheme } from './themeContext'
 
 const OPTIONS = [
-  { value: 'light', label: 'Light', icon: Sun },
-  { value: 'dark', label: 'Dark', icon: Moon },
-  { value: 'system', label: 'System', icon: Monitor },
+  {
+    value: 'light',
+    get label() {
+      return t('Light')
+    },
+    icon: Sun,
+  },
+  {
+    value: 'dark',
+    get label() {
+      return t('Dark')
+    },
+    icon: Moon,
+  },
+  {
+    value: 'system',
+    get label() {
+      return t('System')
+    },
+    icon: Monitor,
+  },
 ]
 
 /**
@@ -33,13 +52,13 @@ export function ThemeToggle({ className, align = 'end', side = 'bottom' }) {
           variant="ghost"
           size="icon"
           className={cn(className)}
-          aria-label={`Theme: ${current}. Change theme`}
+          aria-label={t('Theme: {current}. Change theme', { current: current })}
         >
           <Icon aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align={align} side={side} className="w-40">
-        <DropdownMenuLabel>Theme</DropdownMenuLabel>
+        <DropdownMenuLabel>{t('Theme')}</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
           {OPTIONS.map(({ value, label, icon: OptionIcon }) => (
             <DropdownMenuRadioItem key={value} value={value}>

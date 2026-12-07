@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { useMemo, useState } from 'react'
 import { Check, ChevronsUpDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -41,15 +42,15 @@ export function TimeZonePicker({ value, onChange, disabled, ...aria }) {
           className="w-full justify-between font-normal"
           {...aria}
         >
-          <span className="truncate">{value ? labels.get(value) : 'Choose a time zone'}</span>
+          <span className="truncate">{value ? labels.get(value) : t('Choose a time zone')}</span>
           <ChevronsUpDown className="opacity-50" aria-hidden="true" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-(--radix-popover-trigger-width) min-w-72 p-0" align="start">
         <Command>
-          <CommandInput placeholder="Search time zones…" aria-label="Search time zones" />
+          <CommandInput placeholder={t('Search time zones…')} aria-label={t('Search time zones')} />
           <CommandList>
-            <CommandEmpty>No time zone found.</CommandEmpty>
+            <CommandEmpty>{t('No time zone found.')}</CommandEmpty>
             {zones.map((zone) => (
               <CommandItem
                 key={zone}

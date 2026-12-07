@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
@@ -27,13 +28,48 @@ import { cartActions } from './cart'
 import { useOrder, useOrders } from './hooks'
 
 const STATUS = {
-  pending: { label: 'Awaiting payment', className: 'bg-muted text-muted-foreground' },
-  processing: { label: 'Processing', className: 'bg-warning-soft text-warning' },
-  paid: { label: 'Paid', className: 'bg-success-soft text-success' },
-  failed: { label: 'Failed', className: 'bg-destructive/10 text-destructive' },
-  expired: { label: 'Expired', className: 'bg-muted text-muted-foreground' },
-  refunded: { label: 'Refunded', className: 'bg-muted text-muted-foreground' },
-  partially_refunded: { label: 'Partly refunded', className: 'bg-warning-soft text-warning' },
+  pending: {
+    get label() {
+      return t('Awaiting payment')
+    },
+    className: 'bg-muted text-muted-foreground',
+  },
+  processing: {
+    get label() {
+      return t('Processing')
+    },
+    className: 'bg-warning-soft text-warning',
+  },
+  paid: {
+    get label() {
+      return t('Paid')
+    },
+    className: 'bg-success-soft text-success',
+  },
+  failed: {
+    get label() {
+      return t('Failed')
+    },
+    className: 'bg-destructive/10 text-destructive',
+  },
+  expired: {
+    get label() {
+      return t('Expired')
+    },
+    className: 'bg-muted text-muted-foreground',
+  },
+  refunded: {
+    get label() {
+      return t('Refunded')
+    },
+    className: 'bg-muted text-muted-foreground',
+  },
+  partially_refunded: {
+    get label() {
+      return t('Partly refunded')
+    },
+    className: 'bg-warning-soft text-warning',
+  },
 }
 const HAS_RECEIPT = new Set(['paid', 'refunded', 'partially_refunded'])
 
@@ -59,7 +95,7 @@ function ReceiptButton({ order, variant = 'outline' }) {
           const { blob, filename } = await downloadReceipt(order.id)
           saveBlob(blob, filenameFromDisposition(filename, `receipt-${order.number}.pdf`))
         } catch (error) {
-          toast.error(toApiError(error).message)
+          toast.error(t(toApiError(error).message))
         } finally {
           setBusy(false)
         }
@@ -70,7 +106,7 @@ function ReceiptButton({ order, variant = 'outline' }) {
       ) : (
         <Download aria-hidden="true" />
       )}
-      Download receipt
+      {t('Download receipt')}
     </Button>
   )
 }
@@ -100,30 +136,31 @@ function OrderSummary({ order }) {
       </ul>
       <dl className="grid gap-1.5 border-t px-4 py-3 text-sm">
         <div className="flex justify-between">
-          <dt className="text-muted-foreground">Subtotal</dt>
+          <dt className="text-muted-foreground">{t('Subtotal')}</dt>
           <dd className="tabular-nums">{money(order.subtotalMinor)}</dd>
         </div>
         {order.discountMinor > 0 && (
           <div className="flex justify-between">
             <dt className="text-muted-foreground">
-              Discount{order.couponCode ? ` (${order.couponCode})` : ''}
+              {t('Discount')}
+              {order.couponCode ? ` (${order.couponCode})` : ''}
             </dt>
             <dd className="tabular-nums">-{money(order.discountMinor)}</dd>
           </div>
         )}
         {order.taxMinor > 0 && (
           <div className="flex justify-between">
-            <dt className="text-muted-foreground">Tax</dt>
+            <dt className="text-muted-foreground">{t('Tax')}</dt>
             <dd className="tabular-nums">{money(order.taxMinor)}</dd>
           </div>
         )}
         <div className="flex justify-between text-base font-semibold">
-          <dt>Total</dt>
+          <dt>{t('Total')}</dt>
           <dd className="tabular-nums">{money(order.totalMinor)}</dd>
         </div>
         {order.refundedMinor > 0 && (
           <div className="flex justify-between">
-            <dt className="text-muted-foreground">Refunded</dt>
+            <dt className="text-muted-foreground">{t('Refunded')}</dt>
             <dd className="tabular-nums">-{money(order.refundedMinor)}</dd>
           </div>
         )}
@@ -151,10 +188,15 @@ export function CheckoutSuccessPage() {
   }, [paid, order, queryClient])
 
   if (!id) {
-    return <ErrorState error={new Error('No order to show')} title="Order not found" />
+    return <ErrorState error={new Error('No order to show')} title={t('Order not found')} />
   }
   if (query.isPending) {
-    return <Waiting title="Confirming your payment…" text="This usually takes a few seconds." />
+    return (
+      <Waiting
+        title={t('Confirming your payment…')}
+        text={t('This usually takes a few seconds.')}
+      />
+    )
   }
   if (query.isError) {
     return <ErrorState error={query.error} onRetry={() => query.refetch()} />
@@ -166,18 +208,20 @@ export function CheckoutSuccessPage() {
       <Waiting
         title={
           order.status === 'processing'
-            ? 'Your payment is being processed'
-            : 'Confirming your payment…'
+            ? t('Your payment is being processed')
+            : t('Confirming your payment…')
         }
         text={
           order.status === 'processing' || gaveUp
-            ? 'Some payment methods take a little longer. We’ll email you as soon as it’s confirmed, and your courses will appear under My courses.'
-            : 'This usually takes a few seconds. Please don’t close this page.'
+            ? t(
+                'Some payment methods take a little longer. We’ll email you as soon as it’s confirmed, and your courses will appear under My courses.',
+              )
+            : t('This usually takes a few seconds. Please don’t close this page.')
         }
         spinning={!gaveUp && order.status === 'pending'}
       >
         <Button asChild variant="outline">
-          <Link to={`/orders/${order.id}`}>View order</Link>
+          <Link to={`/orders/${order.id}`}>{t('View order')}</Link>
         </Button>
       </Waiting>
     )
@@ -187,13 +231,13 @@ export function CheckoutSuccessPage() {
     return (
       <div className="mx-auto grid max-w-xl justify-items-center gap-3 py-10 text-center">
         <XCircle className="size-12 text-destructive" aria-hidden="true" />
-        <h1 className="text-2xl font-semibold">The payment didn’t go through</h1>
+        <h1 className="text-2xl font-semibold">{t('The payment didn’t go through')}</h1>
         <p className="text-muted-foreground">
-          {order.failureReason ?? 'Nothing was charged.'} Your cart is still saved, so you can try
-          again.
+          {order.failureReason ?? t('Nothing was charged.')}{' '}
+          {t('Your cart is still saved, so you can try again.')}
         </p>
         <Button asChild>
-          <Link to="/cart">Back to cart</Link>
+          <Link to="/cart">{t('Back to cart')}</Link>
         </Button>
       </div>
     )
@@ -203,9 +247,11 @@ export function CheckoutSuccessPage() {
     <div className="mx-auto grid max-w-2xl gap-6">
       <div className="grid justify-items-center gap-2 pt-4 text-center" role="status">
         <CheckCircle2 className="size-12 text-success" aria-hidden="true" />
-        <h1 className="text-2xl font-semibold">You’re enrolled!</h1>
+        <h1 className="text-2xl font-semibold">{t('You’re enrolled!')}</h1>
         <p className="text-muted-foreground">
-          Order {order.number} is complete. A confirmation email is on its way.
+          {t('Order {number} is complete. A confirmation email is on its way.', {
+            number: order.number,
+          })}
         </p>
       </div>
       <ul className="grid gap-2">
@@ -216,7 +262,7 @@ export function CheckoutSuccessPage() {
           >
             <span className="min-w-0 flex-1 font-medium wrap-anywhere">{i.title}</span>
             <Button asChild>
-              <Link to={`/courses/${i.courseId}`}>Start learning</Link>
+              <Link to={`/courses/${i.courseId}`}>{t('Start learning')}</Link>
             </Button>
           </li>
         ))}
@@ -225,7 +271,7 @@ export function CheckoutSuccessPage() {
       <div className="flex flex-wrap gap-2">
         <ReceiptButton order={order} />
         <Button asChild variant="ghost">
-          <Link to="/orders">All orders</Link>
+          <Link to="/orders">{t('All orders')}</Link>
         </Button>
       </div>
     </div>
@@ -256,7 +302,7 @@ export function OrdersPage() {
   const orders = query.data?.data ?? []
   return (
     <div className="grid gap-4">
-      <PageHeader title="Orders" description="Your course purchases and receipts." />
+      <PageHeader title={t('Orders')} description={t('Your course purchases and receipts.')} />
       {query.isPending ? (
         <div className="grid gap-3" aria-busy="true">
           <Skeleton className="h-20 w-full rounded-xl" />
@@ -266,9 +312,12 @@ export function OrdersPage() {
         <ErrorState error={query.error} onRetry={() => query.refetch()} />
       ) : orders.length === 0 ? (
         <div className="rounded-xl border bg-card">
-          <EmptyState title="No orders yet" description="Courses you buy will appear here.">
+          <EmptyState
+            title={t('No orders yet')}
+            description={t('Courses you buy will appear here.')}
+          >
             <Button asChild className="mt-2">
-              <Link to="/explore">Explore courses</Link>
+              <Link to="/explore">{t('Explore courses')}</Link>
             </Button>
           </EmptyState>
         </div>
@@ -315,16 +364,16 @@ export function OrderPage() {
   const order = query.data
   return (
     <div className="grid max-w-3xl gap-4">
-      <BackLink to="/orders">Orders</BackLink>
+      <BackLink to="/orders">{t('Orders')}</BackLink>
       <PageHeader
-        title={`Order ${order.number}`}
+        title={t('Order {number}', { number: order.number })}
         description={
           <>
-            Placed <FormattedDate value={order.createdAt} />
+            {t('Placed')} <FormattedDate value={order.createdAt} />
             {order.paidAt && (
               <>
                 {' '}
-                · paid <FormattedDate value={order.paidAt} />
+                {t('· paid')} <FormattedDate value={order.paidAt} />
               </>
             )}
           </>
@@ -333,8 +382,9 @@ export function OrderPage() {
       />
       {order.status === 'pending' && (
         <p className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">
-          This order hasn’t been paid. If you left the payment page, add the courses to your cart
-          again to buy them.
+          {t(
+            'This order hasn’t been paid. If you left the payment page, add the courses to your cart again to buy them.',
+          )}
         </p>
       )}
       <OrderSummary order={order} />
@@ -343,8 +393,8 @@ export function OrderPage() {
         {order.receiptUrl && (
           <Button asChild variant="outline">
             <a href={order.receiptUrl} target="_blank" rel="noopener noreferrer">
-              Card receipt from Stripe <ExternalLink aria-hidden="true" />
-              <span className="sr-only">(opens in a new tab)</span>
+              {t('Card receipt from Stripe')} <ExternalLink aria-hidden="true" />
+              <span className="sr-only">{t('(opens in a new tab)')}</span>
             </a>
           </Button>
         )}
@@ -354,7 +404,7 @@ export function OrderPage() {
           {order.items.map((i) => (
             <li key={i.courseId}>
               <Button asChild variant="link" className="h-auto p-0">
-                <Link to={`/courses/${i.courseId}`}>Go to {i.title}</Link>
+                <Link to={`/courses/${i.courseId}`}>{t('Go to {title}', { title: i.title })}</Link>
               </Button>
             </li>
           ))}

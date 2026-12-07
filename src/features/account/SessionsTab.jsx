@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Laptop, Smartphone } from 'lucide-react'
@@ -25,7 +26,11 @@ export function SessionsTab() {
     setRevokingId(session.id)
     try {
       await revoke.mutateAsync(session.id)
-      toast.success(`Signed out ${describeUserAgent(session.userAgent)}`)
+      toast.success(
+        t('Signed out {describeUserAgent}', {
+          describeUserAgent: describeUserAgent(session.userAgent),
+        }),
+      )
     } catch (err) {
       toastApiError(err)
       refetch()
@@ -41,10 +46,10 @@ export function SessionsTab() {
       <CardHeader className="flex flex-wrap items-start justify-between gap-4">
         <div className="grid gap-1.5">
           <CardTitle>
-            <h2>Sessions</h2>
+            <h2>{t('Sessions')}</h2>
           </CardTitle>
           <CardDescription>
-            Devices where you are logged in, most recently used first.
+            {t('Devices where you are logged in, most recently used first.')}
           </CardDescription>
         </div>
         <Button
@@ -52,12 +57,12 @@ export function SessionsTab() {
           onClick={() => setConfirmOthers(true)}
           disabled={otherCount === 0 || revokeOthers.isPending}
         >
-          Sign out all other devices
+          {t('Sign out all other devices')}
         </Button>
       </CardHeader>
       <CardContent>
         {isPending ? (
-          <div className="grid gap-3" aria-busy="true" aria-label="Loading sessions">
+          <div className="grid gap-3" aria-busy="true" aria-label={t('Loading sessions')}>
             {[0, 1].map((i) => (
               <Skeleton key={i} className="h-20 w-full" />
             ))}
@@ -66,10 +71,10 @@ export function SessionsTab() {
           <ErrorState
             error={error}
             onRetry={() => refetch()}
-            title="Could not load your sessions"
+            title={t('Could not load your sessions')}
           />
         ) : sessions.length === 0 ? (
-          <EmptyState title="No active sessions" />
+          <EmptyState title={t('No active sessions')} />
         ) : (
           <ul className="grid gap-3">
             {sessions.map((session) => {
@@ -88,15 +93,17 @@ export function SessionsTab() {
                     <div className="grid min-w-0 gap-0.5">
                       <p className="flex flex-wrap items-center gap-2 font-medium wrap-anywhere">
                         {name}
-                        {session.current && <Badge>This device</Badge>}
+                        {session.current && <Badge>{t('This device')}</Badge>}
                       </p>
                       <p className="text-sm text-muted-foreground wrap-anywhere">
-                        IP {session.ipAddress ?? 'unknown'}
+                        {t('IP')} {session.ipAddress ?? t('unknown')}
                       </p>
                       <p className="text-sm text-muted-foreground wrap-anywhere">
-                        Last active {formatRelative(session.lastUsedAt)} (
-                        <FormattedDate value={session.lastUsedAt} />) · Signed in{' '}
-                        <FormattedDate value={session.createdAt} />
+                        {t('Last active {relative} ({date}) · Signed in {signedIn}', {
+                          relative: formatRelative(session.lastUsedAt),
+                          date: <FormattedDate value={session.lastUsedAt} />,
+                          signedIn: <FormattedDate value={session.createdAt} />,
+                        })}
                       </p>
                     </div>
                   </div>
@@ -106,9 +113,12 @@ export function SessionsTab() {
                       size="sm"
                       onClick={() => signOut(session)}
                       disabled={revokingId === session.id}
-                      aria-label={`Sign out ${name}, last active ${formatRelative(session.lastUsedAt)}`}
+                      aria-label={t('Sign out {name}, last active {relative}', {
+                        name: name,
+                        relative: formatRelative(session.lastUsedAt),
+                      })}
                     >
-                      {revokingId === session.id ? 'Signing out…' : 'Sign out'}
+                      {revokingId === session.id ? t('Signing out…') : t('Sign out')}
                     </Button>
                   )}
                 </li>
@@ -121,14 +131,16 @@ export function SessionsTab() {
       <ConfirmDialog
         open={confirmOthers}
         onOpenChange={setConfirmOthers}
-        title="Sign out all other devices?"
+        title={t('Sign out all other devices?')}
         description={
           <p>
-            You&apos;ll stay signed in on this device. Every other device ({otherCount}) will need
-            to log in again.
+            {t(
+              "You'll stay signed in on this device. Every other device ({otherCount}) will need to log in again.",
+              { otherCount: otherCount },
+            )}
           </p>
         }
-        confirmLabel="Sign out other devices"
+        confirmLabel={t('Sign out other devices')}
         destructive
         pending={revokeOthers.isPending}
         onConfirm={async () => {

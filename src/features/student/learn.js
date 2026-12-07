@@ -3,6 +3,8 @@
  * @module features/student/learn
  */
 
+import { labels, t, tn } from '@/i18n'
+
 /**
  * Seconds as a clock: `14:05`, or `1:02:03` from an hour up.
  * @param {number} seconds
@@ -20,10 +22,10 @@ export function formatClock(seconds) {
  * @param {number} seconds
  */
 export function timeLeftText(seconds) {
-  if (seconds <= 0) return 'Time is up'
-  if (seconds < 60) return `${Math.ceil(seconds)} seconds left`
+  if (seconds <= 0) return t('Time is up')
+  if (seconds < 60) return t('{count} seconds left', { count: Math.ceil(seconds) })
   const minutes = Math.ceil(seconds / 60)
-  return minutes === 1 ? '1 minute left' : `${minutes} minutes left`
+  return minutes === 1 ? t('1 minute left') : t('{minutes} minutes left', { minutes: minutes })
 }
 
 /**
@@ -33,10 +35,10 @@ export function timeLeftText(seconds) {
  */
 export function assessmentAction(e) {
   if (!e) return null
-  if (e.status === 'in_progress') return { label: 'Continue attempt' }
+  if (e.status === 'in_progress') return { label: t('Continue attempt') }
   if (!e.canStart) return null
-  if (e.status === 'retake_available') return { label: 'Retake' }
-  return { label: 'Start' }
+  if (e.status === 'retake_available') return { label: t('Retake') }
+  return { label: t('Start') }
 }
 
 /**
@@ -88,12 +90,17 @@ export function shouldSavePosition(position, lastSaved, duration, step = 15) {
  */
 export function scoreText(r) {
   const percent = Number.isInteger(r.scorePercent) ? r.scorePercent : r.scorePercent.toFixed(1)
-  return `${percent}% · ${r.scorePoints} of ${r.maxPoints} point${r.maxPoints === 1 ? '' : 's'}`
+  return tn(
+    r.maxPoints,
+    '{percent}% · {scorePoints} of {count} point',
+    '{percent}% · {scorePoints} of {count} points',
+    { percent, scorePoints: r.scorePoints },
+  )
 }
 
 /** @type {Record<string, string>} */
-export const ATTEMPT_STATUS = {
+export const ATTEMPT_STATUS = labels({
   in_progress: 'In progress',
   pending_review: 'Being marked',
   graded: 'Marked',
-}
+})

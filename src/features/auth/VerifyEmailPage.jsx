@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { useEffect, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -21,7 +22,7 @@ function ResendForm() {
     return (
       <p role="status" className="flex items-start gap-2 text-sm">
         <MailCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-        {resend.data.message}
+        {t(resend.data.message)}
       </p>
     )
   }
@@ -37,24 +38,24 @@ function ResendForm() {
     >
       <FormField
         id="resend-email"
-        label="Send me a new link"
+        label={t('Send me a new link')}
         error={
           error &&
           (error.code === ErrorCodes.RATE_LIMITED
-            ? 'Too many attempts, try again in a few minutes'
-            : error.message)
+            ? t('Too many attempts, try again in a few minutes')
+            : t(error.message))
         }
       >
         <Input
           type="email"
           autoComplete="email"
-          placeholder="you@example.com"
+          placeholder={t('you@example.com')}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
       </FormField>
       <SubmitButton pending={resend.isPending} className="w-full">
-        Send link
+        {t('Send link')}
       </SubmitButton>
     </form>
   )
@@ -78,15 +79,15 @@ export function VerifyEmailPage() {
 
   if (verify.isSuccess) {
     return (
-      <AuthLayout title="Email verified" label={label}>
+      <AuthLayout title={t('Email verified')} label={label}>
         <div role="status" className="flex flex-col items-center gap-3 text-center">
           <CheckCircle2 className="size-8 text-primary" aria-hidden="true" />
-          <p>{verify.data.message}</p>
+          <p>{t(verify.data.message)}</p>
           <p className="text-sm text-muted-foreground">
-            You can now log in with your email and password.
+            {t('You can now log in with your email and password.')}
           </p>
           <Button asChild className="mt-2">
-            <Link to="/login">Log in</Link>
+            <Link to="/login">{t('Log in')}</Link>
           </Button>
         </div>
       </AuthLayout>
@@ -104,10 +105,10 @@ export function VerifyEmailPage() {
       <AuthLayout title={TITLE} label={label}>
         <div className="grid gap-4">
           <div role="alert" className="grid gap-1 text-center">
-            <p className="font-medium">This link is invalid or has expired</p>
+            <p className="font-medium">{t('This link is invalid or has expired')}</p>
             {message && <p className="text-sm text-muted-foreground">{message}</p>}
             <p className="text-sm text-muted-foreground">
-              Verification links are valid for 24 hours and can be used once.
+              {t('Verification links are valid for 24 hours and can be used once.')}
             </p>
           </div>
           <ResendForm />
@@ -123,7 +124,7 @@ export function VerifyEmailPage() {
         className="flex items-center justify-center gap-2 py-6 text-muted-foreground"
       >
         <Loader2 className="size-5 animate-spin" aria-hidden="true" />
-        Verifying your email address…
+        {t('Verifying your email address…')}
       </div>
     </AuthLayout>
   )

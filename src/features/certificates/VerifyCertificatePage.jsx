@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -18,25 +19,33 @@ const OUTCOME = {
   valid: {
     icon: BadgeCheck,
     tone: 'border-success/40 bg-success-soft text-success',
-    title: 'Valid certificate',
+    get title() {
+      return t('Valid certificate')
+    },
     text: 'This certificate was issued by 3D Golf and is valid.',
   },
   expired: {
     icon: Clock,
     tone: 'border-warning/40 bg-warning-soft text-warning',
-    title: 'Expired certificate',
+    get title() {
+      return t('Expired certificate')
+    },
     text: 'This certificate was issued by 3D Golf but is past its expiry date.',
   },
   revoked: {
     icon: ShieldX,
     tone: 'border-destructive/40 bg-destructive/10 text-destructive',
-    title: 'Revoked certificate',
+    get title() {
+      return t('Revoked certificate')
+    },
     text: 'This certificate was issued by 3D Golf but has been revoked and is no longer valid.',
   },
   replaced: {
     icon: CircleAlert,
     tone: 'border-border bg-muted text-foreground',
-    title: 'Replaced certificate',
+    get title() {
+      return t('Replaced certificate')
+    },
     text: 'This certificate was replaced by a newer one and is no longer used.',
   },
 }
@@ -51,37 +60,37 @@ function Result({ result }) {
         <Icon className="mt-0.5 size-6 shrink-0" aria-hidden="true" />
         <div className="grid gap-0.5">
           <p className="font-semibold">{outcome.title}</p>
-          <p className="text-sm">{outcome.text}</p>
+          <p className="text-sm">{t(outcome.text)}</p>
         </div>
       </div>
       <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
-        <dt className="text-muted-foreground">Certificate ID</dt>
+        <dt className="text-muted-foreground">{t('Certificate ID')}</dt>
         <dd className="font-mono font-medium">{result.number}</dd>
-        <dt className="text-muted-foreground">Awarded to</dt>
+        <dt className="text-muted-foreground">{t('Awarded to')}</dt>
         <dd className="font-medium wrap-anywhere">{result.studentName}</dd>
-        <dt className="text-muted-foreground">Credential</dt>
+        <dt className="text-muted-foreground">{t('Credential')}</dt>
         <dd className="wrap-anywhere">{result.credentialName}</dd>
         {result.courseTitle && result.courseTitle !== result.credentialName && (
           <>
-            <dt className="text-muted-foreground">Course</dt>
+            <dt className="text-muted-foreground">{t('Course')}</dt>
             <dd className="wrap-anywhere">{result.courseTitle}</dd>
           </>
         )}
-        <dt className="text-muted-foreground">Awarded</dt>
+        <dt className="text-muted-foreground">{t('Awarded')}</dt>
         <dd>{day(result.awardedAt)}</dd>
         <dt className="text-muted-foreground">
-          {result.status === 'expired' ? 'Expired' : 'Expires'}
+          {result.status === 'expired' ? t('Expired') : t('Expires')}
         </dt>
-        <dd>{result.expiresAt ? day(result.expiresAt) : 'No expiry date'}</dd>
+        <dd>{result.expiresAt ? day(result.expiresAt) : t('No expiry date')}</dd>
         {result.revokedAt && (
           <>
-            <dt className="text-muted-foreground">Revoked</dt>
+            <dt className="text-muted-foreground">{t('Revoked')}</dt>
             <dd>{day(result.revokedAt)}</dd>
           </>
         )}
         {result.replacedBy && (
           <>
-            <dt className="text-muted-foreground">Replaced by</dt>
+            <dt className="text-muted-foreground">{t('Replaced by')}</dt>
             <dd>
               <Link
                 to={`/verify/${encodeURIComponent(result.replacedBy)}`}
@@ -113,9 +122,9 @@ function LookupForm({ initial }) {
     <form onSubmit={onSubmit} noValidate className="grid gap-3" role="search">
       <FormField
         id="certificate-number"
-        label="Certificate ID"
+        label={t('Certificate ID')}
         error={error || undefined}
-        description="Printed at the bottom of the certificate, e.g. 3DG-7K2M-QX9P."
+        description={t('Printed at the bottom of the certificate, e.g. 3DG-7K2M-QX9P.')}
       >
         <Input
           value={value}
@@ -127,7 +136,7 @@ function LookupForm({ initial }) {
           className="font-mono"
         />
       </FormField>
-      <SubmitButton variant="outline">Check certificate</SubmitButton>
+      <SubmitButton variant="outline">{t('Check certificate')}</SubmitButton>
     </form>
   )
 }
@@ -150,15 +159,16 @@ export function VerifyCertificatePage() {
 
   return (
     <AuthLayout
-      label="Certificates"
-      title="Check a certificate"
-      description="Confirm that a 3D Golf certificate is genuine and still valid."
+      label={t('Certificates')}
+      title={t('Check a certificate')}
+      description={t('Confirm that a 3D Golf certificate is genuine and still valid.')}
     >
       <div className="grid gap-6">
         {number &&
           (check.isPending ? (
             <p className="flex items-center gap-2 text-sm" role="status">
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Checking {number}…
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />{' '}
+              {t('Checking {number}…', { number: number })}
             </p>
           ) : check.isSuccess ? (
             <Result result={check.data} />
@@ -172,13 +182,13 @@ export function VerifyCertificatePage() {
                 <p className="font-semibold">
                   {apiError?.code === ErrorCodes.CERTIFICATE_NOT_FOUND ||
                   apiError?.code === ErrorCodes.VALIDATION_ERROR
-                    ? 'No certificate found'
-                    : 'Could not check the certificate'}
+                    ? t('No certificate found')
+                    : t('Could not check the certificate')}
                 </p>
                 <p className="text-sm">
                   {apiError?.code === ErrorCodes.VALIDATION_ERROR
-                    ? 'No certificate has this ID. Check it and try again.'
-                    : apiError?.message}
+                    ? t('No certificate has this ID. Check it and try again.')
+                    : apiError?.message && t(apiError.message)}
                 </p>
               </div>
             </div>

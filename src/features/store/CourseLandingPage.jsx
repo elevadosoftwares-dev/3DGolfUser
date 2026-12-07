@@ -1,3 +1,4 @@
+import { getLanguage, t } from '@/i18n'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
@@ -38,7 +39,11 @@ const TYPE_ICON = { video: Video, document: FileText, text: Type }
 /** "en" → "English" in the browser's language. */
 function displayLanguage(code) {
   try {
-    return new Intl.DisplayNames(undefined, { type: 'language' }).of(code) ?? code
+    return (
+      new Intl.DisplayNames(getLanguage() === 'ta' ? 'ta' : undefined, { type: 'language' }).of(
+        code,
+      ) ?? code
+    )
   } catch {
     return code.toUpperCase()
   }
@@ -54,8 +59,10 @@ function PreviewDialog({ slug, courseTitle, lessonId, onLessonChange, onClose })
     <Dialog open={Boolean(lessonId)} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
-          <DialogDescription>Course preview · {courseTitle}</DialogDescription>
-          <DialogTitle className="wrap-anywhere">{lesson?.title ?? 'Loading…'}</DialogTitle>
+          <DialogDescription>
+            {t('Course preview · {courseTitle}', { courseTitle: courseTitle })}
+          </DialogDescription>
+          <DialogTitle className="wrap-anywhere">{lesson?.title ?? t('Loading…')}</DialogTitle>
         </DialogHeader>
         {query.isPending ? (
           <Skeleton className="aspect-video w-full" />
@@ -63,7 +70,7 @@ function PreviewDialog({ slug, courseTitle, lessonId, onLessonChange, onClose })
           <ErrorState
             error={query.error}
             onRetry={() => query.refetch()}
-            title="Couldn’t load the preview"
+            title={t('Couldn’t load the preview')}
           />
         ) : (
           <div className="grid gap-4">
@@ -92,8 +99,9 @@ function PreviewDialog({ slug, courseTitle, lessonId, onLessonChange, onClose })
             {lesson.type === 'document' && lesson.document && (
               <Button asChild variant="outline" className="w-full sm:w-fit">
                 <a href={lesson.document.url} target="_blank" rel="noopener noreferrer">
-                  <FileText aria-hidden="true" /> Open the PDF <ExternalLink aria-hidden="true" />
-                  <span className="sr-only">(opens in a new tab)</span>
+                  <FileText aria-hidden="true" /> {t('Open the PDF')}{' '}
+                  <ExternalLink aria-hidden="true" />
+                  <span className="sr-only">{t('(opens in a new tab)')}</span>
                 </a>
               </Button>
             )}
@@ -122,7 +130,7 @@ function PreviewDialog({ slug, courseTitle, lessonId, onLessonChange, onClose })
             {data.previews.length > 1 && (
               <section aria-labelledby="more-previews" className="grid gap-2 border-t pt-4">
                 <h3 id="more-previews" className="text-sm font-semibold">
-                  Free sample lessons
+                  {t('Free sample lessons')}
                 </h3>
                 <ul className="grid gap-1">
                   {data.previews.map((p) => {
@@ -168,16 +176,21 @@ function PurchaseCard({ course, owned, firstPreview, onPreview }) {
     duration && { icon: Clock, text: `${duration} of content` },
     {
       icon: BookOpen,
-      text: `${course.stats.lessonCount} lessons in ${course.stats.moduleCount} sections`,
+      text: t('{lessonCount} lessons in {moduleCount} sections', {
+        lessonCount: course.stats.lessonCount,
+        moduleCount: course.stats.moduleCount,
+      }),
     },
     course.stats.videoCount > 0 && { icon: Video, text: `${course.stats.videoCount} videos` },
     course.stats.documentCount > 0 && {
       icon: FileText,
-      text: `${course.stats.documentCount} PDF lessons`,
+      text: t('{documentCount} PDF lessons', { documentCount: course.stats.documentCount }),
     },
     course.stats.resourceCount > 0 && {
       icon: Download,
-      text: `${course.stats.resourceCount} downloadable resources`,
+      text: t('{resourceCount} downloadable resources', {
+        resourceCount: course.stats.resourceCount,
+      }),
     },
     { icon: CalendarClock, text: formatAccess(course.accessDurationDays) },
     course.certificate && {
@@ -193,7 +206,7 @@ function PurchaseCard({ course, owned, firstPreview, onPreview }) {
         disabled={!firstPreview}
         onClick={() => firstPreview && onPreview(firstPreview)}
         className="group relative block w-full disabled:cursor-default"
-        aria-label={firstPreview ? 'Preview this course' : undefined}
+        aria-label={firstPreview ? t('Preview this course') : undefined}
       >
         {course.coverImage?.url ? (
           <img src={course.coverImage.url} alt="" className="aspect-video w-full object-cover" />
@@ -202,16 +215,16 @@ function PurchaseCard({ course, owned, firstPreview, onPreview }) {
         )}
         {firstPreview && (
           <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-4 pt-8 pb-3 text-center text-sm font-semibold text-white group-hover:underline">
-            Preview this course
+            {t('Preview this course')}
           </span>
         )}
       </button>
       <div className="grid gap-4 p-5">
         {owned ? (
           <>
-            <p className="font-medium">You’re enrolled in this course.</p>
+            <p className="font-medium">{t('You’re enrolled in this course.')}</p>
             <Button asChild size="lg">
-              <Link to={`/courses/${course.id}`}>Go to course</Link>
+              <Link to={`/courses/${course.id}`}>{t('Go to course')}</Link>
             </Button>
           </>
         ) : (
@@ -225,12 +238,12 @@ function PurchaseCard({ course, owned, firstPreview, onPreview }) {
                 {inCart ? (
                   <Button asChild size="lg">
                     <Link to="/cart">
-                      <ShoppingCart aria-hidden="true" /> Go to cart
+                      <ShoppingCart aria-hidden="true" /> {t('Go to cart')}
                     </Link>
                   </Button>
                 ) : (
                   <Button size="lg" onClick={() => cartActions.add(course.id)}>
-                    <ShoppingCart aria-hidden="true" /> Add to cart
+                    <ShoppingCart aria-hidden="true" /> {t('Add to cart')}
                   </Button>
                 )}
                 <Button
@@ -241,18 +254,20 @@ function PurchaseCard({ course, owned, firstPreview, onPreview }) {
                     navigate('/cart')
                   }}
                 >
-                  Buy now
+                  {t('Buy now')}
                 </Button>
               </div>
             ) : (
               <p className="text-sm text-muted-foreground">
-                This course isn’t sold in {currency}. Choose another currency.
+                {t('This course isn’t sold in {currency}. Choose another currency.', {
+                  currency: currency,
+                })}
               </p>
             )}
           </>
         )}
         <div className="grid gap-2">
-          <h2 className="text-sm font-semibold">This course includes</h2>
+          <h2 className="text-sm font-semibold">{t('This course includes')}</h2>
           <ul className="grid gap-1.5 text-sm">
             {includes.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-start gap-2">
@@ -276,19 +291,22 @@ function Curriculum({ course, onPreview }) {
   return (
     <section aria-labelledby="curriculum" className="grid gap-3">
       <h2 id="curriculum" className="text-xl font-semibold">
-        Course content
+        {t('Course content')}
       </h2>
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
         <span>
-          {course.stats.moduleCount} sections · {course.stats.lessonCount} lessons
-          {duration ? ` · ${duration} total` : ''}
+          {t('{moduleCount} sections · {lessonCount} lessons', {
+            moduleCount: course.stats.moduleCount,
+            lessonCount: course.stats.lessonCount,
+          })}
+          {duration ? t(' · {duration} total', { duration }) : ''}
         </span>
         <Button
           variant="link"
           className="h-auto p-0"
           onClick={() => setOpen(allOpen ? new Set() : new Set(course.modules.map((m) => m.id)))}
         >
-          {allOpen ? 'Collapse all sections' : 'Expand all sections'}
+          {allOpen ? t('Collapse all sections') : t('Expand all sections')}
         </Button>
       </div>
       <div className="divide-y overflow-hidden rounded-xl border">
@@ -315,7 +333,8 @@ function Curriculum({ course, onPreview }) {
                 />
                 <span className="flex-1 font-medium wrap-anywhere">{m.title}</span>
                 <span className="shrink-0 text-xs text-muted-foreground">
-                  {m.lessons.length} lessons{minutes ? ` · ${formatDuration(minutes)}` : ''}
+                  {t('{length} lessons', { length: m.lessons.length })}
+                  {minutes ? ` · ${formatDuration(minutes)}` : ''}
                 </span>
               </CollapsibleTrigger>
               <CollapsibleContent>
@@ -344,14 +363,14 @@ function Curriculum({ course, onPreview }) {
                             type="button"
                             onClick={() => onPreview(l.id)}
                             className="shrink-0 text-xs font-medium text-primary hover:underline"
-                            aria-label={`Preview ${l.title}`}
+                            aria-label={t('Preview {title}', { title: l.title })}
                           >
-                            Preview
+                            {t('Preview')}
                           </button>
                         )}
                         {l.estimatedMinutes && (
                           <span className="w-14 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
-                            {l.estimatedMinutes} min
+                            {t('{estimatedMinutes} min', { estimatedMinutes: l.estimatedMinutes })}
                           </span>
                         )}
                       </li>
@@ -388,10 +407,10 @@ export function CourseLandingPage() {
         <ErrorState
           error={query.error}
           onRetry={() => query.refetch()}
-          title="Couldn’t load this course"
+          title={t('Couldn’t load this course')}
         />
         <Button asChild variant="outline" className="mx-auto w-fit">
-          <Link to="/explore">Browse all courses</Link>
+          <Link to="/explore">{t('Browse all courses')}</Link>
         </Button>
       </div>
     )
@@ -403,9 +422,9 @@ export function CourseLandingPage() {
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
       <header className="grid gap-3 rounded-xl bg-sidebar p-6 text-sidebar-foreground md:p-8">
-        <nav aria-label="Breadcrumb" className="text-sm">
+        <nav aria-label={t('Breadcrumb')} className="text-sm">
           <Link to="/explore" className="text-sidebar-primary hover:underline">
-            Explore courses
+            {t('Explore courses')}
           </Link>
         </nav>
         <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere md:text-3xl">
@@ -420,16 +439,19 @@ export function CourseLandingPage() {
           </span>
           {course.certificate && (
             <span className="inline-flex items-center gap-1">
-              <Award className="size-4" aria-hidden="true" /> Certificate on completion
+              <Award className="size-4" aria-hidden="true" /> {t('Certificate on completion')}
             </span>
           )}
           {course.publishedAt && (
             <span>
-              Last updated{' '}
-              {new Date(course.publishedAt).toLocaleDateString(undefined, {
-                month: 'long',
-                year: 'numeric',
-              })}
+              {t('Last updated')}{' '}
+              {new Date(course.publishedAt).toLocaleDateString(
+                getLanguage() === 'ta' ? 'ta-IN' : undefined,
+                {
+                  month: 'long',
+                  year: 'numeric',
+                },
+              )}
             </span>
           )}
         </p>
@@ -448,7 +470,7 @@ export function CourseLandingPage() {
         {course.description && (
           <section aria-labelledby="about" className="grid gap-3">
             <h2 id="about" className="sr-only">
-              About this course
+              {t('About this course')}
             </h2>
             <div className="rounded-xl border bg-card p-5 md:p-6">
               <Markdown>{course.description}</Markdown>

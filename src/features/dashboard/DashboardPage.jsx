@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -61,7 +62,7 @@ function ContinueCard({ course, formatDay }) {
       )}
       <div className="grid gap-3 p-4 sm:p-5 sm:pl-0">
         <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-          {started ? 'Continue learning' : 'Start learning'}
+          {started ? t('Continue learning') : t('Start learning')}
         </p>
         <h2 id="continue-title" className="text-xl font-semibold wrap-anywhere">
           {course.title}
@@ -73,7 +74,7 @@ function ContinueCard({ course, formatDay }) {
         <Button asChild className="w-full sm:w-fit">
           <Link to={lessonPath}>
             <PlayCircle aria-hidden="true" />
-            {started ? 'Resume where you left off' : 'Start the course'}
+            {started ? t('Resume where you left off') : t('Start the course')}
           </Link>
         </Button>
       </div>
@@ -97,9 +98,9 @@ function CourseRow({ course }) {
       >
         <span className="flex min-w-0 items-center gap-2 font-medium">
           {locked ? (
-            <Lock className="size-4 shrink-0 text-muted-foreground" aria-label="Locked" />
+            <Lock className="size-4 shrink-0 text-muted-foreground" aria-label={t('Locked')} />
           ) : course.completedAt ? (
-            <CheckCircle2 className="size-4 shrink-0 text-success" aria-label="Completed" />
+            <CheckCircle2 className="size-4 shrink-0 text-success" aria-label={t('Completed')} />
           ) : (
             <BookOpen className="size-4 shrink-0 text-primary" aria-hidden="true" />
           )}
@@ -130,17 +131,17 @@ export function DashboardPage() {
   return (
     <>
       <PageHeader
-        title={me ? `Welcome back, ${me.firstName}` : 'Welcome'}
-        description="Pick up where you left off and track your certification progress."
+        title={me ? t('Welcome back, {firstName}', { firstName: me.firstName }) : t('Welcome')}
+        description={t('Pick up where you left off and track your certification progress.')}
         actions={
           <Button asChild variant="outline">
-            <Link to="/explore">Explore courses</Link>
+            <Link to="/explore">{t('Explore courses')}</Link>
           </Button>
         }
       />
 
       {courses.isPending ? (
-        <div className="grid gap-4" aria-busy="true" aria-label="Loading your dashboard">
+        <div className="grid gap-4" aria-busy="true" aria-label={t('Loading your dashboard')}>
           <div className="grid gap-4 sm:grid-cols-3">
             <Skeleton className="h-24" />
             <Skeleton className="h-24" />
@@ -152,16 +153,16 @@ export function DashboardPage() {
         <ErrorState
           error={courses.error}
           onRetry={() => courses.refetch()}
-          title="Could not load your dashboard"
+          title={t('Could not load your dashboard')}
         />
       ) : (
         <div className="grid gap-6">
           <div className="grid gap-4 sm:grid-cols-3">
-            <Stat icon={BookOpen} label="Enrolled courses" value={list.length} to="/courses" />
-            <Stat icon={CheckCircle2} label="Completed" value={completed} to="/courses" />
+            <Stat icon={BookOpen} label={t('Enrolled courses')} value={list.length} to="/courses" />
+            <Stat icon={CheckCircle2} label={t('Completed')} value={completed} to="/courses" />
             <Stat
               icon={Award}
-              label="Certificates"
+              label={t('Certificates')}
               value={certificates.isSuccess ? earned.length : '–'}
               to="/certificates"
             />
@@ -172,25 +173,25 @@ export function DashboardPage() {
           <section aria-labelledby="courses-title" className="grid gap-3">
             <div className="flex items-center justify-between gap-2">
               <h2 id="courses-title" className="text-lg font-semibold">
-                My courses
+                {t('My courses')}
               </h2>
               {list.length > 0 && (
                 <Link
                   to="/courses"
                   className="touch-target inline-flex items-center gap-1 text-sm text-primary underline-offset-4 hover:underline"
                 >
-                  Details <ArrowRight className="size-4" aria-hidden="true" />
+                  {t('Details')} <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
               )}
             </div>
             {list.length === 0 ? (
               <div className="rounded-xl border bg-card">
                 <EmptyState
-                  title="You’re not enrolled in any courses yet"
-                  description="Browse the catalogue and start with a free preview lesson."
+                  title={t('You’re not enrolled in any courses yet')}
+                  description={t('Browse the catalogue and start with a free preview lesson.')}
                 >
                   <Button asChild className="mt-2">
-                    <Link to="/explore">Explore courses</Link>
+                    <Link to="/explore">{t('Explore courses')}</Link>
                   </Button>
                 </EmptyState>
               </div>
@@ -205,22 +206,22 @@ export function DashboardPage() {
 
           <section aria-labelledby="shortcuts-title" className="grid gap-3">
             <h2 id="shortcuts-title" className="sr-only">
-              Shortcuts
+              {t('Shortcuts')}
             </h2>
             <div className="grid gap-3 sm:grid-cols-3">
               <Button asChild variant="outline" className="justify-start">
                 <Link to="/certificates">
-                  <Award aria-hidden="true" /> My certificates
+                  <Award aria-hidden="true" /> {t('My certificates')}
                 </Link>
               </Button>
               <Button asChild variant="outline" className="justify-start">
                 <Link to="/account">
-                  <Settings aria-hidden="true" /> Profile & settings
+                  <Settings aria-hidden="true" /> {t('Profile & settings')}
                 </Link>
               </Button>
               <Button asChild variant="outline" className="justify-start">
                 <Link to="/help">
-                  <CircleHelp aria-hidden="true" /> Help & support
+                  <CircleHelp aria-hidden="true" /> {t('Help & support')}
                 </Link>
               </Button>
             </div>

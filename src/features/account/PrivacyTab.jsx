@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, AlertTriangle } from 'lucide-react'
@@ -43,20 +44,23 @@ function PolicyRow({ slug, label, current, record, onAccept, pending, formatDay 
         {upToDate ? (
           <span className="flex items-center gap-1.5 text-muted-foreground">
             <CheckCircle2 className="size-4 text-success" aria-hidden="true" />
-            Accepted version {record.version} on {formatDay(record.updatedAt)}
+            {t('Accepted version {version} on {day}', {
+              version: record.version,
+              day: formatDay(record.updatedAt),
+            })}
           </span>
         ) : (
           <span className="flex items-center gap-1.5 text-warning">
             <AlertTriangle className="size-4" aria-hidden="true" />
             {record
-              ? `Updated to version ${current}. Please review and accept.`
-              : 'Not accepted yet.'}
+              ? t('Updated to version {current}. Please review and accept.', { current })
+              : t('Not accepted yet.')}
           </span>
         )}
       </div>
       {!upToDate && (
         <Button size="sm" onClick={onAccept} disabled={pending}>
-          Accept version {current}
+          {t('Accept version {current}', { current: current })}
         </Button>
       )}
     </div>
@@ -73,9 +77,9 @@ export function PrivacyTab() {
     mutationFn: recordConsent,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: CONSENTS_KEY })
-      toast.success('Saved')
+      toast.success(t('Saved'))
     },
-    onError: (error) => toast.error(toApiError(error).message),
+    onError: (error) => toast.error(t(toApiError(error).message)),
   })
 
   let content
@@ -95,7 +99,7 @@ export function PrivacyTab() {
       <div className="grid max-w-xl gap-4">
         <PolicyRow
           slug="terms"
-          label="Terms and conditions"
+          label={t('Terms and conditions')}
           current={current.terms}
           record={latest.terms}
           pending={mutation.isPending}
@@ -104,7 +108,7 @@ export function PrivacyTab() {
         />
         <PolicyRow
           slug="privacy-policy"
-          label="Privacy policy"
+          label={t('Privacy policy')}
           current={current.privacyPolicy}
           record={latest.privacy_policy}
           pending={mutation.isPending}
@@ -113,10 +117,11 @@ export function PrivacyTab() {
         />
         <div className="flex items-start justify-between gap-4 rounded-lg border p-3">
           <div className="grid gap-0.5">
-            <Label htmlFor="consent-marketing">News and offers</Label>
+            <Label htmlFor="consent-marketing">{t('News and offers')}</Label>
             <span id="consent-marketing-desc" className="text-sm text-muted-foreground">
-              Occasional emails about new courses and promotions. Course and account emails are set
-              in Preferences.
+              {t(
+                'Occasional emails about new courses and promotions. Course and account emails are set in Preferences.',
+              )}
             </span>
           </div>
           <Switch
@@ -128,11 +133,13 @@ export function PrivacyTab() {
           />
         </div>
         <p className="text-sm text-muted-foreground">
-          To export or delete your personal data, or to close your account,{' '}
-          <Link to="/help" className="text-primary underline-offset-4 hover:underline">
-            contact support
-          </Link>
-          .
+          {t('To export or delete your personal data, or to close your account, {link}.', {
+            link: (
+              <Link to="/help" className="text-primary underline-offset-4 hover:underline">
+                {t('contact support')}
+              </Link>
+            ),
+          })}
         </p>
       </div>
     )
@@ -142,9 +149,9 @@ export function PrivacyTab() {
     <Card>
       <CardHeader>
         <CardTitle>
-          <h2>Privacy</h2>
+          <h2>{t('Privacy')}</h2>
         </CardTitle>
-        <CardDescription>Your consent to our policies and marketing emails.</CardDescription>
+        <CardDescription>{t('Your consent to our policies and marketing emails.')}</CardDescription>
       </CardHeader>
       <CardContent>{content}</CardContent>
     </Card>

@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { useSearchParams } from 'react-router-dom'
 import { PageHeader } from '@/components/PageHeader'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -8,11 +9,41 @@ import { SecurityTab } from './SecurityTab'
 import { SessionsTab } from './SessionsTab'
 
 const TABS = [
-  { value: 'profile', label: 'Profile', Component: ProfileTab },
-  { value: 'security', label: 'Security', Component: SecurityTab },
-  { value: 'preferences', label: 'Preferences', Component: PreferencesTab },
-  { value: 'sessions', label: 'Devices', Component: SessionsTab },
-  { value: 'privacy', label: 'Privacy', Component: PrivacyTab },
+  {
+    value: 'profile',
+    get label() {
+      return t('Profile')
+    },
+    Component: ProfileTab,
+  },
+  {
+    value: 'security',
+    get label() {
+      return t('Security')
+    },
+    Component: SecurityTab,
+  },
+  {
+    value: 'preferences',
+    get label() {
+      return t('Preferences')
+    },
+    Component: PreferencesTab,
+  },
+  {
+    value: 'sessions',
+    get label() {
+      return t('Devices')
+    },
+    Component: SessionsTab,
+  },
+  {
+    value: 'privacy',
+    get label() {
+      return t('Privacy')
+    },
+    Component: PrivacyTab,
+  },
 ]
 
 /** `/account`: the student's own settings. The tab is kept in `?tab=`. */
@@ -24,8 +55,8 @@ export function AccountPage() {
   return (
     <>
       <PageHeader
-        title="Settings"
-        description="Your profile, password, language, notifications, devices and privacy."
+        title={t('Settings')}
+        description={t('Your profile, password, language, notifications, devices and privacy.')}
       />
       <Tabs
         value={tab}

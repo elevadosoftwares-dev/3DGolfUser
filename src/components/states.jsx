@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { AlertCircle, Inbox, RotateCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -28,10 +29,10 @@ export function ErrorState({ error, onRetry, title = 'Something went wrong' }) {
     <div role="alert" className="flex flex-col items-center gap-2 px-4 py-12 text-center">
       <AlertCircle className="size-8 text-destructive" aria-hidden="true" />
       <p className="font-medium">{title}</p>
-      <p className="text-sm text-muted-foreground">{apiError.message}</p>
+      <p className="text-sm text-muted-foreground">{t(apiError.message)}</p>
       {onRetry && (
         <Button variant="outline" size="sm" onClick={onRetry} className="mt-2">
-          <RotateCw aria-hidden="true" /> Try again
+          <RotateCw aria-hidden="true" /> {t('Try again')}
         </Button>
       )}
     </div>
