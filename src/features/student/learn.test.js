@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   assessmentAction,
+  defaultCaption,
   formatClock,
   isAnswered,
   placeAssessments,
@@ -10,6 +11,15 @@ import {
 } from './learn'
 
 describe('student player helpers', () => {
+  it('turns captions on only when the student asked for them', () => {
+    const tracks = [{ languageCode: 'en' }, { languageCode: 'ta' }]
+    expect(defaultCaption(tracks, false, ['ta'])).toBeNull()
+    expect(defaultCaption([], true, ['ta'])).toBeNull()
+    expect(defaultCaption(tracks, true, ['ta', 'en'])).toBe('ta')
+    expect(defaultCaption(tracks, true, ['de', 'en'])).toBe('en')
+    expect(defaultCaption(tracks, true, [null, 'fr'])).toBe('en')
+  })
+
   it('formats the timer', () => {
     expect(formatClock(845)).toBe('14:05')
     expect(formatClock(5)).toBe('0:05')

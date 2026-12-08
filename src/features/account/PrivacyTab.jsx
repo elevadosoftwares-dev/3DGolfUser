@@ -1,7 +1,10 @@
 import { t } from '@/i18n'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, AlertTriangle } from 'lucide-react'
+import { CheckCircle2, AlertTriangle, Download, Loader2, PencilLine, UserX } from 'lucide-react'
+import { useState } from 'react'
+import { downloadMyData } from '@/api/endpoints/support'
+import { filenameFromDisposition, saveBlob } from '@/lib/download'
 import { toast } from 'sonner'
 import { getConsents, recordConsent } from '@/api/endpoints/me'
 import { toApiError } from '@/api/errors'
@@ -132,28 +135,93 @@ export function PrivacyTab() {
             aria-describedby="consent-marketing-desc"
           />
         </div>
-        <p className="text-sm text-muted-foreground">
-          {t('To export or delete your personal data, or to close your account, {link}.', {
-            link: (
-              <Link to="/help" className="text-primary underline-offset-4 hover:underline">
-                {t('contact support')}
-              </Link>
-            ),
-          })}
-        </p>
       </div>
     )
   }
 
   return (
+    <div className="grid gap-4">
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2>{t('Privacy')}</h2>
+          </CardTitle>
+          <CardDescription>
+            {t('Your consent to our policies and marketing emails.')}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>{content}</CardContent>
+      </Card>
+      <YourDataCard />
+    </div>
+  )
+}
+
+/** Download a copy of your data, ask for corrections or for the account to be deleted. */
+function YourDataCard() {
+  const [pending, setPending] = useState(false)
+  const download = async () => {
+    setPending(true)
+    try {
+      const { text, filename } = await downloadMyData()
+      saveBlob(
+        new Blob([text], { type: 'application/json' }),
+        filenameFromDisposition(filename, 'my-data.json'),
+      )
+      toast.success(t('Your data was downloaded'))
+    } catch (error) {
+      const apiError = toApiError(error)
+      if (!apiError.sessionEnded) toast.error(t(apiError.message))
+    } finally {
+      setPending(false)
+    }
+  }
+  const linkClass =
+    'touch-target inline-flex items-center gap-2 text-sm text-primary underline-offset-4 hover:underline'
+  return (
     <Card>
       <CardHeader>
         <CardTitle>
-          <h2>{t('Privacy')}</h2>
+          <h2>{t('Your data')}</h2>
         </CardTitle>
-        <CardDescription>{t('Your consent to our policies and marketing emails.')}</CardDescription>
+        <CardDescription>
+          {t(
+            'Get a copy of everything we store about you: your profile, settings, courses, progress, results, certificates, payments and messages.',
+          )}
+        </CardDescription>
       </CardHeader>
-      <CardContent>{content}</CardContent>
+      <CardContent className="grid max-w-xl gap-4">
+        <Button
+          variant="outline"
+          className="justify-self-start"
+          onClick={download}
+          disabled={pending}
+        >
+          {pending ? (
+            <Loader2 className="animate-spin" aria-hidden="true" />
+          ) : (
+            <Download aria-hidden="true" />
+          )}
+          {t('Download my data')}
+        </Button>
+        <p className="text-xs text-muted-foreground">
+          {t('A JSON file you can open in any text editor or import into another service.')}
+        </p>
+        <ul className="grid gap-1 border-t pt-3">
+          <li>
+            <Link to="/help/new?topic=data_request&data=correction" className={linkClass}>
+              <PencilLine className="size-4" aria-hidden="true" />
+              {t('Ask us to correct something')}
+            </Link>
+          </li>
+          <li>
+            <Link to="/help/new?topic=data_request&data=deletion" className={linkClass}>
+              <UserX className="size-4" aria-hidden="true" />
+              {t('Ask us to delete my account and personal data')}
+            </Link>
+          </li>
+        </ul>
+      </CardContent>
     </Card>
   )
 }

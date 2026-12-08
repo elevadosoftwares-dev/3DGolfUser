@@ -1,4 +1,4 @@
-import { t } from '@/i18n'
+import { t, tn } from '@/i18n'
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
@@ -12,6 +12,7 @@ import {
   Menu,
   Receipt,
   Settings,
+  ShoppingCart,
   UserCircle,
 } from 'lucide-react'
 import { useAuth, useMe } from '@/auth/authContext'
@@ -28,10 +29,12 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { LanguageWelcomeDialog } from '@/features/account/LanguageWelcomeDialog'
+import { useUnreadReplies } from '@/features/help/hooks'
 import { CartLink } from '@/features/store/components'
 import { cn } from '@/lib/utils'
-import { LanguageToggle } from '@/i18n/LanguageToggle'
-import { ThemeToggle } from '@/theme/ThemeToggle'
+import { useCart } from '@/features/store/cart'
+import { LanguageMenuSub, LanguageToggle } from '@/i18n/LanguageToggle'
+import { ThemeMenuSub, ThemeToggle } from '@/theme/ThemeToggle'
 
 /** Ghost icon buttons placed on the (always dark) sidebar. */
 const SIDEBAR_ICON_BUTTON =
@@ -68,6 +71,13 @@ const NAV_ITEMS = [
     icon: Compass,
   },
   {
+    to: '/cart',
+    get label() {
+      return t('Cart')
+    },
+    icon: ShoppingCart,
+  },
+  {
     to: '/orders',
     get label() {
       return t('Orders')
@@ -92,6 +102,20 @@ const NAV_ITEMS = [
 
 /** @param {{ onNavigate?: () => void }} props */
 function SidebarNav({ onNavigate }) {
+  // Replies from the support team the student hasn't opened yet.
+  const unread = useUnreadReplies()
+  const inCart = useCart().courseIds.length
+  // Small count bubble next to a menu item.
+  const counts = {
+    '/help': unread > 0 && {
+      value: unread,
+      label: tn(unread, '{count} new reply', '{count} new replies'),
+    },
+    '/cart': inCart > 0 && {
+      value: inCart,
+      label: tn(inCart, '{count} course', '{count} courses'),
+    },
+  }
   return (
     <nav aria-label={t('Main')} className="grid gap-1 px-3">
       {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
@@ -110,7 +134,15 @@ function SidebarNav({ onNavigate }) {
           }
         >
           <Icon className="size-4" aria-hidden="true" />
-          {label}
+          <span className="flex-1">{label}</span>
+          {counts[to] && (
+            <span
+              className="min-w-5 rounded-full bg-sidebar-primary px-1.5 text-center text-xs font-semibold text-sidebar-primary-foreground tabular-nums"
+              aria-label={counts[to].label}
+            >
+              {counts[to].value}
+            </span>
+          )}
         </NavLink>
       ))}
     </nav>
@@ -142,7 +174,7 @@ function UserMenu({ onNavigate }) {
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          className="h-auto min-w-0 flex-1 justify-start gap-3 px-3 py-2 text-left text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-sidebar-ring/60 dark:hover:bg-sidebar-accent"
+          className="h-auto min-w-0 flex-1 justify-start gap-3 rounded-lg border border-sidebar-border bg-sidebar-accent/40 px-3 py-2.5 text-left text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-sidebar-ring/60 dark:hover:bg-sidebar-accent"
           aria-label={t('Account menu for {firstName} {lastName}', {
             firstName: me?.firstName,
             lastName: me?.lastName,
@@ -163,7 +195,7 @@ function UserMenu({ onNavigate }) {
           <ChevronsUpDown className="size-4 text-sidebar-muted-foreground" aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" side="top" className="w-56">
+      <DropdownMenuContent align="end" side="top" className="w-64">
         <DropdownMenuLabel className="grid font-normal">
           <span className="truncate font-medium">
             {me?.firstName} {me?.lastName}
@@ -179,6 +211,9 @@ function UserMenu({ onNavigate }) {
         >
           <UserCircle aria-hidden="true" /> {t('Profile & settings')}
         </DropdownMenuItem>
+        <LanguageMenuSub />
+        <ThemeMenuSub />
+        <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={handleLogout} disabled={loggingOut}>
           <LogOut aria-hidden="true" /> {loggingOut ? t('Logging out…') : t('Log out')}
         </DropdownMenuItem>
@@ -197,11 +232,9 @@ function SidebarContents({ onNavigate }) {
       <div className="flex-1 overflow-y-auto">
         <SidebarNav onNavigate={onNavigate} />
       </div>
-      <div className="flex items-center gap-1 border-t border-sidebar-border px-3 pt-3">
+      {/* Cart is in the menu above; language and theme are in the account menu. */}
+      <div className="flex border-t border-sidebar-border px-3 pt-3">
         <UserMenu onNavigate={onNavigate} />
-        <CartLink className={SIDEBAR_ICON_BUTTON} onClick={onNavigate} />
-        <LanguageToggle side="top" className={SIDEBAR_ICON_BUTTON} />
-        <ThemeToggle side="top" className={SIDEBAR_ICON_BUTTON} />
       </div>
     </div>
   )
@@ -220,7 +253,7 @@ export function AppShell() {
         {t('Skip to content')}
       </a>
 
-      <aside className="hidden border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:sticky lg:top-0 lg:block lg:h-svh">
+      <aside className="hidden border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:sticky lg:top-0 lg:block lg:h-screen">
         <SidebarContents />
       </aside>
 
@@ -247,7 +280,8 @@ export function AppShell() {
           >
             <Menu aria-hidden="true" />
           </Button>
-          <Logo />
+          {/* No room for the "Student" badge beside three icons on small phones. */}
+          <Logo className="min-w-0" labelClassName="hidden min-[440px]:inline" />
           <CartLink className={cn('ml-auto', SIDEBAR_ICON_BUTTON)} />
           <LanguageToggle className={SIDEBAR_ICON_BUTTON} />
           <ThemeToggle className={SIDEBAR_ICON_BUTTON} />

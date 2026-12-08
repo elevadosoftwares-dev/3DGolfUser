@@ -7,6 +7,9 @@ import {
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
@@ -35,6 +38,34 @@ const OPTIONS = [
     icon: Monitor,
   },
 ]
+
+/**
+ * "Theme" entry with a Light / Dark / System submenu, for use inside another dropdown menu
+ * (the account menu).
+ */
+export function ThemeMenuSub() {
+  const { theme, resolvedTheme, setTheme } = useTheme()
+  const Icon = resolvedTheme === 'dark' ? Moon : Sun
+  const current = OPTIONS.find((o) => o.value === theme)?.label ?? ''
+  return (
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger>
+        <Icon aria-hidden="true" />
+        <span className="flex-1">{t('Theme')}</span>
+        <span className="text-xs text-muted-foreground">{current}</span>
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent className="w-40">
+        <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
+          {OPTIONS.map(({ value, label, icon: OptionIcon }) => (
+            <DropdownMenuRadioItem key={value} value={value}>
+              <OptionIcon aria-hidden="true" /> {label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+  )
+}
 
 /**
  * Icon button that opens a Light / Dark / System menu.

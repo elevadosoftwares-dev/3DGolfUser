@@ -85,6 +85,24 @@ export function shouldSavePosition(position, lastSaved, duration, step = 15) {
 }
 
 /**
+ * Which caption track a lesson video should turn on, following the student's "Show captions"
+ * setting: none when it is off; otherwise the track in the student's language, else the
+ * lesson's language, else the first one.
+ * @param {{ languageCode: string }[]} captions tracks of the lesson
+ * @param {boolean} enabled the student's captions setting
+ * @param {(string | null | undefined)[]} languages preferred languages, best first
+ * @returns {string | null} language code of the track to show
+ */
+export function defaultCaption(captions, enabled, languages) {
+  if (!enabled || !captions?.length) return null
+  for (const code of languages) {
+    const match = code && captions.find((c) => c.languageCode === code)
+    if (match) return match.languageCode
+  }
+  return captions[0].languageCode
+}
+
+/**
  * Score line of a result: "64% · 7 of 11 points".
  * @param {{ scorePercent: number, scorePoints: number, maxPoints: number }} r
  */

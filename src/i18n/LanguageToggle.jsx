@@ -8,23 +8,27 @@ import {
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { useUpdatePreferences } from '@/features/account/hooks'
+import { useLanguages, useUpdatePreferences } from '@/features/account/hooks'
 import { toApiError } from '@/api/errors'
 import { cn } from '@/lib/utils'
-import { t, UI_LANGUAGES } from './index'
-import { setVisitorLanguage, useUiLanguage } from './language'
+import { getLanguage, t } from './index'
+import { setVisitorLanguage } from './language'
 
 /**
- * Icon button that switches the app between English and Tamil. For a logged-in student it
- * saves the language in their account (so course content follows too); for a visitor it
- * is remembered in this browser.
- * @param {{ className?: string, align?: 'start' | 'center' | 'end', side?: 'top' | 'bottom' | 'left' | 'right' }} props
+ * Switching the app's language: every active language in the admin's language list, shown
+ * by its own name. For a logged-in student it saves the language in their account (so
+ * course content follows too); for a visitor it is remembered in this browser.
  */
-export function LanguageToggle({ className, align = 'end', side = 'bottom' }) {
+function useLanguageSwitch() {
   const { status } = useAuth()
-  const code = useUiLanguage()
+  const { data: languages } = useLanguages()
+  // The language on screen (stays on the previous one while a new one loads).
+  const code = getLanguage()
   const update = useUpdatePreferences()
 
   const choose = (next) => {
@@ -38,6 +42,49 @@ export function LanguageToggle({ className, align = 'end', side = 'bottom' }) {
       )
     }
   }
+  // Nothing to switch between with fewer than two languages.
+  const available = Boolean(languages && languages.length > 1)
+  return { languages: languages ?? [], code, choose, available, pending: update.isPending }
+}
+
+/**
+ * "Language" entry with a submenu, for use inside another dropdown menu (the account menu).
+ * Hidden when there is only one language.
+ */
+export function LanguageMenuSub() {
+  const { languages, code, choose, available, pending } = useLanguageSwitch()
+  if (!available) return null
+  const current = languages.find((l) => l.code === code)
+  return (
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger disabled={pending}>
+        <Languages aria-hidden="true" />
+        <span className="flex-1">{t('Language')}</span>
+        <span className="text-xs text-muted-foreground" lang={code}>
+          {current?.nativeName ?? code}
+        </span>
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent className="w-44">
+        <DropdownMenuRadioGroup value={code} onValueChange={choose}>
+          {languages.map((l) => (
+            <DropdownMenuRadioItem key={l.code} value={l.code} lang={l.code}>
+              {l.nativeName}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+  )
+}
+
+/**
+ * Icon button that switches the app's language (page headers).
+ * @param {{ className?: string, align?: 'start' | 'center' | 'end', side?: 'top' | 'bottom' | 'left' | 'right' }} props
+ */
+export function LanguageToggle({ className, align = 'end', side = 'bottom' }) {
+  const { languages, code, choose, available, pending } = useLanguageSwitch()
+  if (!available) return null
+  const current = languages.find((l) => l.code === code)
 
   return (
     <DropdownMenu>
@@ -47,19 +94,19 @@ export function LanguageToggle({ className, align = 'end', side = 'bottom' }) {
           size="icon"
           className={cn(className)}
           aria-label={t('Language: {language}. Change language', {
-            language: UI_LANGUAGES[code],
+            language: current?.nativeName ?? code,
           })}
-          disabled={update.isPending}
+          disabled={pending}
         >
           <Languages aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align={align} side={side} className="w-40">
+      <DropdownMenuContent align={align} side={side} className="w-44">
         <DropdownMenuLabel>{t('Language')}</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={code} onValueChange={choose}>
-          {Object.entries(UI_LANGUAGES).map(([value, name]) => (
-            <DropdownMenuRadioItem key={value} value={value} lang={value}>
-              {name}
+          {languages.map((l) => (
+            <DropdownMenuRadioItem key={l.code} value={l.code} lang={l.code}>
+              {l.nativeName}
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>

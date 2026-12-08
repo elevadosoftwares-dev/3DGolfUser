@@ -1,7 +1,27 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { isValidElement, createElement } from 'react'
-import { choices, dictionary, getLanguage, intlLocale, labels, setLanguage, t, tn } from './index'
+import {
+  choices,
+  getLanguage,
+  hasDictionary,
+  intlLocale,
+  labels,
+  registerDictionary,
+  setLanguage,
+  t,
+  tn,
+} from './index'
 
+// In the app the translations come from the API (see UiLanguage).
+beforeAll(() =>
+  registerDictionary('ta', {
+    'Log in': 'உள்நுழை',
+    'Order {number}': 'ஆர்டர் {number}',
+    '{count} lessons': '{count} பாடங்கள்',
+    Paid: 'செலுத்தப்பட்டது',
+    'Newest first': 'புதியவை முதலில்',
+  }),
+)
 afterEach(() => setLanguage('en'))
 
 describe('t', () => {
@@ -18,11 +38,26 @@ describe('t', () => {
     expect(t('Order {number}', { number: '3DG-1001' })).toBe('ஆர்டர் 3DG-1001')
   })
 
-  it('falls back to English for missing keys and unknown languages', () => {
+  it('falls back to English for missing keys and languages not loaded', () => {
     setLanguage('ta')
     expect(t('Not a real key')).toBe('Not a real key')
+    expect(hasDictionary('xx')).toBe(false)
     setLanguage('xx')
     expect(getLanguage()).toBe('en')
+  })
+
+  it('uses a newly added language once its translations are registered', () => {
+    registerDictionary('hi', { 'Log in': 'लॉग इन' })
+    setLanguage('hi')
+    expect(getLanguage()).toBe('hi')
+    expect(intlLocale()).toBe('hi')
+    expect(t('Log in')).toBe('लॉग इन')
+    expect(t('Order {number}', { number: '7' })).toBe('Order 7')
+  })
+
+  it('never replaces English', () => {
+    registerDictionary('en', { 'Log in': 'Sign in' })
+    expect(t('Log in')).toBe('Log in')
   })
 
   it('returns nodes when a value is a React element', () => {
@@ -30,6 +65,13 @@ describe('t', () => {
     const out = t('New here? {link}. Your cart is kept.', { link })
     expect(Array.isArray(out)).toBe(true)
     expect(out.some((n) => isValidElement(n) && n.props.children === link)).toBe(true)
+  })
+
+  it('keeps a list of elements as nodes instead of turning it into text', () => {
+    const items = [createElement('b', { key: 1 }, 'one'), createElement('b', { key: 2 }, 'two')]
+    const out = t('Items: {items}', { items })
+    expect(Array.isArray(out)).toBe(true)
+    expect(out.some((n) => isValidElement(n) && n.props.children === items)).toBe(true)
   })
 })
 
@@ -51,14 +93,5 @@ describe('labels and choices', () => {
     expect(status.paid).toBe('செலுத்தப்பட்டது')
     expect(sort[0].label).toBe('புதியவை முதலில்')
     expect(sort[0].value).toBe('newest')
-  })
-})
-
-describe('Tamil dictionary', () => {
-  it('keeps every placeholder of the English text', () => {
-    const names = (s) => (s.match(/\{\w+\}/g) ?? []).sort()
-    for (const [key, value] of Object.entries(dictionary('ta'))) {
-      expect(names(value), key).toEqual(names(key))
-    }
   })
 })

@@ -48,7 +48,7 @@ export function useChangeEmail() {
 }
 
 export function useLanguages() {
-  return useQuery({ queryKey: queryKeys.languages, queryFn: listLanguages, staleTime: 60 * 60_000 })
+  return useQuery({ queryKey: queryKeys.languages, queryFn: listLanguages, staleTime: 5 * 60_000 })
 }
 
 export function useSessions() {

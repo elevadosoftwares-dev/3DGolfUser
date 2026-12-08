@@ -17,7 +17,9 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { LESSON_TYPES } from '@/lib/content'
 import { useSaveLessonProgress, useStudentLesson } from './hooks'
-import { shouldSavePosition } from './learn'
+import { useMe } from '@/auth/authContext'
+import { useUiLanguage } from '@/i18n/language'
+import { defaultCaption, shouldSavePosition } from './learn'
 import { Markdown } from './Markdown'
 import { BackLink, StudentShell } from './StudentShell'
 
@@ -35,6 +37,13 @@ function LessonVideo({ lesson, onSave }) {
     saveRef.current = onSave
   })
   const resumeAt = lesson.progress.positionSeconds
+  // Account → Preferences → "Show captions": turn on a track in the student's language.
+  const preferences = useMe()?.preferences
+  const uiLanguage = useUiLanguage()
+  const showCaption = defaultCaption(lesson.captions, Boolean(preferences?.captionsEnabled), [
+    preferences?.languageCode,
+    uiLanguage,
+  ])
 
   // Uses refs only, so the same function can run when leaving the page.
   const save = useCallback((force = false) => {
@@ -59,6 +68,10 @@ function LessonVideo({ lesson, onSave }) {
       onLoadedMetadata={(e) => {
         const v = e.currentTarget
         video.current = v
+        // Some browsers ignore `default` on tracks; set the mode as well.
+        for (const track of v.textTracks) {
+          track.mode = track.language === showCaption ? 'showing' : 'disabled'
+        }
         if (resumeAt > 0 && resumeAt < v.duration - 5) v.currentTime = resumeAt
         lastSaved.current = resumeAt || null
       }}
@@ -67,17 +80,18 @@ function LessonVideo({ lesson, onSave }) {
       onEnded={() => save(true)}
     >
       <source src={lesson.video.url} type={lesson.video.mimeType} />
-      {t('{map} Your browser can’t play this video.', {
-        map: lesson.captions.map((c) => (
-          <track
-            key={c.languageCode}
-            kind="captions"
-            src={c.asset.url}
-            srcLang={c.languageCode}
-            label={c.languageCode.toUpperCase()}
-          />
-        )),
-      })}{' '}
+      {/* Tracks must stay outside t(): it turns a list of elements into text. */}
+      {lesson.captions.map((c) => (
+        <track
+          key={c.languageCode}
+          kind="captions"
+          src={c.asset.url}
+          srcLang={c.languageCode}
+          label={c.languageCode.toUpperCase()}
+          default={c.languageCode === showCaption}
+        />
+      ))}
+      {t('Your browser can’t play this video.')}{' '}
       <a href={lesson.video.url} target="_blank" rel="noopener noreferrer">
         {t('Open it in a new tab')}
       </a>

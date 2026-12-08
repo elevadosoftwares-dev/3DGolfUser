@@ -1,13 +1,24 @@
 import { t } from '@/i18n'
 import { Link } from 'react-router-dom'
-import { ChevronDown, FileText, Mail, Phone, ShieldCheck } from 'lucide-react'
+import {
+  ChevronDown,
+  Clock,
+  FileText,
+  Mail,
+  MessageSquarePlus,
+  Phone,
+  ShieldCheck,
+} from 'lucide-react'
 import { useMe } from '@/auth/authContext'
+import { Button } from '@/components/ui/button'
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState, ErrorState } from '@/components/states'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Markdown } from '@/features/student/Markdown'
-import { SUPPORT, useFaqs } from './hooks'
+import { useFaqs, useHelpRequests, useSupportContact } from './hooks'
+import { RequestList } from './HelpRequestsPage'
+import { responseTimeText } from './support'
 
 const POLICIES = [
   {
@@ -50,10 +61,13 @@ function FaqItem({ faq }) {
 
 function SupportCard() {
   const me = useMe()
-  const subject = encodeURIComponent('Help with my 3D Golf account')
+  const { data: contact, isPending } = useSupportContact()
+  const subject = encodeURIComponent(t('Help with my 3D Golf account'))
   const body = encodeURIComponent(
-    `Hello,\n\n[Describe your question here]\n\n—\nName: ${me?.firstName ?? ''} ${me?.lastName ?? ''}\nAccount email: ${me?.email ?? ''}`,
+    `${t('Hello,')}\n\n\n—\n${me?.firstName ?? ''} ${me?.lastName ?? ''}\n${me?.email ?? ''}`,
   )
+  const linkClass =
+    'touch-target inline-flex items-center gap-2 text-primary underline-offset-4 hover:underline'
   return (
     <section
       aria-labelledby="contact-title"
@@ -64,36 +78,75 @@ function SupportCard() {
       </h2>
       <p className="text-sm text-muted-foreground">
         {t(
-          'Can’t find an answer? Get in touch about your account, courses, payments or certificates. You can also ask us to export or delete your personal data.',
+          'Can’t find an answer? Ask us about your account, courses, payments or certificates. You can also ask for a copy of your personal data or for your account to be deleted.',
         )}
       </p>
-      {SUPPORT.email || SUPPORT.phone ? (
-        <ul className="grid gap-2 text-sm">
-          {SUPPORT.email && (
-            <li>
-              <a
-                href={`mailto:${SUPPORT.email}?subject=${subject}&body=${body}`}
-                className="touch-target inline-flex items-center gap-2 text-primary underline-offset-4 hover:underline"
-              >
-                <Mail className="size-4" aria-hidden="true" /> {SUPPORT.email}
-              </a>
-            </li>
-          )}
-          {SUPPORT.phone && (
-            <li>
-              <a
-                href={`tel:${SUPPORT.phone.replace(/\s+/g, '')}`}
-                className="touch-target inline-flex items-center gap-2 text-primary underline-offset-4 hover:underline"
-              >
-                <Phone className="size-4" aria-hidden="true" /> {SUPPORT.phone}
-              </a>
-            </li>
-          )}
-        </ul>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          {t('Support contact details are coming soon.')}
+      <Button asChild className="justify-self-start">
+        <Link to="/help/new">
+          <MessageSquarePlus aria-hidden="true" /> {t('Send us a message')}
+        </Link>
+      </Button>
+      {contact?.responseTimeHours ? (
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Clock className="size-4" aria-hidden="true" />
+          {t('We usually reply {time}.', { time: responseTimeText(contact.responseTimeHours) })}
         </p>
+      ) : null}
+      {isPending ? (
+        <Skeleton className="h-12" />
+      ) : contact?.email || contact?.phone ? (
+        <div className="grid gap-1 border-t pt-3 text-sm">
+          <span className="text-muted-foreground">{t('Or reach us directly:')}</span>
+          <ul className="grid gap-1">
+            {contact.email && (
+              <li>
+                <a
+                  href={`mailto:${contact.email}?subject=${subject}&body=${body}`}
+                  className={linkClass}
+                >
+                  <Mail className="size-4" aria-hidden="true" /> {contact.email}
+                </a>
+              </li>
+            )}
+            {contact.phone && (
+              <li>
+                <a href={`tel:${contact.phone.replace(/\s+/g, '')}`} className={linkClass}>
+                  <Phone className="size-4" aria-hidden="true" /> {contact.phone}
+                </a>
+              </li>
+            )}
+          </ul>
+          {contact.hours && <span className="text-muted-foreground">{contact.hours}</span>}
+        </div>
+      ) : null}
+    </section>
+  )
+}
+
+/** The student's open requests, if any. */
+function MyRequests() {
+  const { data } = useHelpRequests('active')
+  const { data: resolved } = useHelpRequests('resolved')
+  if (!data || (data.length === 0 && !resolved?.length)) return null
+  return (
+    <section aria-labelledby="requests-title" className="grid gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="requests-title" className="text-lg font-semibold">
+          {t('My help requests')}
+        </h2>
+        <Link
+          to="/help/requests"
+          className="text-sm text-primary underline-offset-4 hover:underline"
+        >
+          {t('See all')}
+        </Link>
+      </div>
+      {data.length === 0 ? (
+        <p className="rounded-lg border bg-card p-3 text-sm text-muted-foreground">
+          {t('You have no open requests.')}
+        </p>
+      ) : (
+        <RequestList requests={data.slice(0, 3)} />
       )}
     </section>
   )
@@ -109,37 +162,40 @@ export function HelpPage() {
         description={t('Answers to common questions and how to reach us.')}
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-        <section aria-labelledby="faq-title" className="grid gap-3">
-          <h2 id="faq-title" className="text-lg font-semibold">
-            {t('Frequently asked questions')}
-          </h2>
-          {faqs.isPending ? (
-            <div className="grid gap-2" aria-busy="true">
-              <Skeleton className="h-14" />
-              <Skeleton className="h-14" />
-              <Skeleton className="h-14" />
-            </div>
-          ) : faqs.isError ? (
-            <ErrorState
-              error={faqs.error}
-              onRetry={() => faqs.refetch()}
-              title={t('Could not load FAQs')}
-            />
-          ) : faqs.data.length === 0 ? (
-            <div className="rounded-xl border bg-card">
-              <EmptyState
-                title={t('No FAQs yet')}
-                description={t('Contact support with any questions.')}
+        <div className="grid gap-6">
+          <MyRequests />
+          <section aria-labelledby="faq-title" className="grid gap-3">
+            <h2 id="faq-title" className="text-lg font-semibold">
+              {t('Frequently asked questions')}
+            </h2>
+            {faqs.isPending ? (
+              <div className="grid gap-2" aria-busy="true">
+                <Skeleton className="h-14" />
+                <Skeleton className="h-14" />
+                <Skeleton className="h-14" />
+              </div>
+            ) : faqs.isError ? (
+              <ErrorState
+                error={faqs.error}
+                onRetry={() => faqs.refetch()}
+                title={t('Could not load FAQs')}
               />
-            </div>
-          ) : (
-            <div className="grid gap-2">
-              {faqs.data.map((faq) => (
-                <FaqItem key={faq.id} faq={faq} />
-              ))}
-            </div>
-          )}
-        </section>
+            ) : faqs.data.length === 0 ? (
+              <div className="rounded-xl border bg-card">
+                <EmptyState
+                  title={t('No FAQs yet')}
+                  description={t('Contact support with any questions.')}
+                />
+              </div>
+            ) : (
+              <div className="grid gap-2">
+                {faqs.data.map((faq) => (
+                  <FaqItem key={faq.id} faq={faq} />
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
 
         <div className="grid gap-4">
           <SupportCard />

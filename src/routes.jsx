@@ -134,6 +134,19 @@ export const routes = [
             path: 'help',
             lazy: page(() => import('@/features/help/HelpPage'), 'HelpPage'),
           },
+          {
+            path: 'help/new',
+            lazy: page(() => import('@/features/help/NewRequestPage'), 'NewRequestPage'),
+          },
+          {
+            path: 'help/requests',
+            lazy: page(() => import('@/features/help/HelpRequestsPage'), 'HelpRequestsPage'),
+          },
+          // Linked from support emails (backend USER_APP_URL + /help/requests/:id).
+          {
+            path: 'help/requests/:id',
+            lazy: page(() => import('@/features/help/HelpRequestPage'), 'HelpRequestPage'),
+          },
           { path: '*', element: <NotFoundPage /> },
         ],
       },
