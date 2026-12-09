@@ -12,13 +12,14 @@ import {
   Loader2,
 } from 'lucide-react'
 import { toApiError } from '@/api/errors'
-import { ErrorState } from '@/components/states'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { LESSON_TYPES } from '@/lib/content'
 import { useSaveLessonProgress, useStudentLesson } from './hooks'
 import { useMe } from '@/auth/authContext'
 import { useUiLanguage } from '@/i18n/language'
+import { DATE_ONLY, formatDate } from '@/lib/dates'
+import { CourseAccessError } from './AccessEnded'
 import { defaultCaption, shouldSavePosition } from './learn'
 import { Markdown } from './Markdown'
 import { BackLink, StudentShell } from './StudentShell'
@@ -112,6 +113,9 @@ export function StudentLessonPage() {
   // The status after the last save (the lesson query isn't re-read, to keep the video playing).
   const [saved, setSaved] = useState(/** @type {object | null} */ (null))
   const coursePath = `/courses/${courseId}`
+  const timeZone =
+    useMe()?.preferences?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone
+  const formatDay = (iso) => formatDate(iso, timeZone, DATE_ONLY)
 
   // Reset when moving to another lesson.
   const [shownLesson, setShownLesson] = useState(lessonId)
@@ -142,8 +146,10 @@ export function StudentLessonPage() {
         <BackLink to={forbidden ? '/courses' : coursePath}>
           {forbidden ? t('My courses') : t('Course')}
         </BackLink>
-        <ErrorState
+        <CourseAccessError
           error={query.error}
+          courseId={courseId}
+          formatDay={formatDay}
           title={forbidden ? t('You can’t open this lesson') : t('Could not load the lesson')}
           onRetry={forbidden ? undefined : () => query.refetch()}
         />

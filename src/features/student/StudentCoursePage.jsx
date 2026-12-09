@@ -10,7 +10,6 @@ import {
 } from 'lucide-react'
 import { toApiError } from '@/api/errors'
 import { ProgressBar } from '@/components/enrolmentBadges'
-import { ErrorState } from '@/components/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -24,10 +23,11 @@ import {
   useStudentCourse,
   useStudentMe,
 } from './hooks'
+import { CourseAccessError } from './AccessEnded'
 import { placeAssessments } from './learn'
 import { Markdown } from './Markdown'
 import { CourseCertificateCard } from './StudentCertificate'
-import { accessSummary, eligibilityForStudent } from './remaining'
+import { accessSummary, eligibilityForStudent, retakeDeadlineText } from './remaining'
 import { BackLink, StudentShell } from './StudentShell'
 
 /** @param {{ status: string }} props */
@@ -66,6 +66,8 @@ function AssessmentRow({ courseId, assessment, formatDay }) {
           </span>
           <span className={cn('text-xs text-muted-foreground', passed && 'text-success')}>
             {eligibilityForStudent(assessment.eligibility, formatDay)}
+            {retakeDeadlineText(assessment.eligibility, formatDay) &&
+              ` · ${retakeDeadlineText(assessment.eligibility, formatDay)}`}
           </span>
         </span>
       </Link>
@@ -135,8 +137,10 @@ export function StudentCoursePage() {
     return (
       <StudentShell errors={[course.error]}>
         <BackLink to="/courses">{t('My courses')}</BackLink>
-        <ErrorState
+        <CourseAccessError
           error={course.error}
+          courseId={courseId}
+          formatDay={formatDay}
           title={
             apiError.status === 403
               ? t('You can’t open this course')

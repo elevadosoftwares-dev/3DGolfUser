@@ -17,3 +17,19 @@ export function formatAccess(days) {
   if (days % 30 === 0) return tn(days / 30, '{count} month of access', '{count} months of access')
   return t('{count} days of access', { count: days })
 }
+
+/**
+ * Where an order line leads: the course, or for a retake fee the assessment it unlocks.
+ * @param {{ purpose?: string, courseId: string, assessmentId?: string | null }} item
+ */
+export const orderItemPath = (item) =>
+  item.purpose === 'retake_fee' && item.assessmentId
+    ? `/courses/${item.courseId}/assessments/${item.assessmentId}`
+    : `/courses/${item.courseId}`
+
+/**
+ * Whether an order only pays retake fees (no course is bought).
+ * @param {{ items: { purpose?: string }[] }} order
+ */
+export const isRetakeFeeOrder = (order) =>
+  order.items.length > 0 && order.items.every((i) => i.purpose === 'retake_fee')

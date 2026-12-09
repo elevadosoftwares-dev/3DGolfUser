@@ -9,13 +9,13 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { formatMoney } from '@/lib/content'
 import { DATE_ONLY, DATE_TIME, formatDate } from '@/lib/dates'
 import { cn } from '@/lib/utils'
 import { useStartAttempt, useStudentAssessment, useStudentMe } from './hooks'
 import { assessmentAction, ATTEMPT_STATUS } from './learn'
 import { Markdown } from './Markdown'
-import { attemptsLeftText, eligibilityForStudent } from './remaining'
+import { attemptsLeftText, eligibilityForStudent, retakeDeadlineText } from './remaining'
+import { RetakeFeePayment } from './RetakeFee'
 import { BackLink, StudentShell } from './StudentShell'
 
 /** @param {{ label: string, children: import('react').ReactNode }} props */
@@ -113,6 +113,7 @@ export function StudentAssessmentPage() {
   const action = assessmentAction(e)
   const resuming = e.status === 'in_progress'
   const fee = e.retakeFee ?? a.retake.fee
+  const retakeBy = retakeDeadlineText(e, formatDay)
 
   const begin = async () => {
     setStartError(null)
@@ -175,15 +176,9 @@ export function StudentAssessmentPage() {
         {e.status !== 'passed' && (
           <p className="text-sm text-muted-foreground">{attemptsLeftText(e)}</p>
         )}
+        {retakeBy && <p className="text-sm font-medium">{retakeBy}</p>}
         {e.status === 'fee_required' && fee && (
-          <Alert>
-            <AlertDescription>
-              {t(
-                'A retake costs {money}. Pay the 3D Golf team (for example by bank transfer); once they record your payment, you can start one retake.',
-                { money: formatMoney(fee.amountMinor, fee.currency) },
-              )}
-            </AlertDescription>
-          </Alert>
+          <RetakeFeePayment courseId={courseId} assessmentId={assessmentId} fee={fee} />
         )}
         {e.feePaid && e.status === 'retake_available' && (
           <p className="text-sm text-success">{t('Your retake fee has been received.')}</p>

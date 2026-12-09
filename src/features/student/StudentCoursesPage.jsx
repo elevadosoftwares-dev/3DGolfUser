@@ -1,6 +1,6 @@
 import { t, tn } from '@/i18n'
 import { Link } from 'react-router-dom'
-import { Award, CalendarClock, ClipboardCheck, PlayCircle } from 'lucide-react'
+import { Award, CalendarClock, ClipboardCheck, PlayCircle, RotateCcw } from 'lucide-react'
 import { EnrolmentStatusBadge, ProgressBar } from '@/components/enrolmentBadges'
 import { EmptyState, ErrorState } from '@/components/states'
 import { Badge } from '@/components/ui/badge'
@@ -15,6 +15,7 @@ import {
   attemptsLeftText,
   eligibilityForStudent,
   lessonsSummary,
+  retakeDeadlineText,
 } from './remaining'
 import { CertificateDownloadButton, RenewalRequest, VerifyLink } from './StudentCertificate'
 import { StudentShell } from './StudentShell'
@@ -157,6 +158,8 @@ function CourseCard({ course, certificate, formatDay }) {
                   </span>
                   <span className={cn('text-muted-foreground', passed && 'text-success')}>
                     {eligibilityForStudent(a.eligibility, formatDay)}
+                    {retakeDeadlineText(a.eligibility, formatDay) &&
+                      ` · ${retakeDeadlineText(a.eligibility, formatDay)}`}
                     {a.bestResult &&
                       t(' · best score {scorePercent}%', {
                         scorePercent: a.bestResult.scorePercent,
@@ -190,9 +193,22 @@ function CourseCard({ course, certificate, formatDay }) {
             </Link>
           </Button>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            {t('Your access has ended. Contact 3D Golf to renew it.')}
-          </p>
+          <>
+            <p className="w-full text-sm text-muted-foreground">
+              {t(
+                'Your access has ended. Your progress is saved: renew your access to carry on where you left off.',
+              )}
+            </p>
+            {course.slug && (
+              <Button asChild>
+                <Link to={`/explore/${course.slug}`}>
+                  <RotateCcw aria-hidden="true" />
+                  {t('Renew access')}
+                  <span className="sr-only">: {course.title}</span>
+                </Link>
+              </Button>
+            )}
+          </>
         )}
       </div>
     </article>

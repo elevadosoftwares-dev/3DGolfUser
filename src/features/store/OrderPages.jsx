@@ -25,6 +25,7 @@ import { filenameFromDisposition, saveBlob } from '@/lib/download'
 import { cn } from '@/lib/utils'
 import { BackLink } from '@/features/student/StudentShell'
 import { cartActions } from './cart'
+import { isRetakeFeeOrder, orderItemPath } from './format'
 import { useOrder, useOrders } from './hooks'
 
 const STATUS = {
@@ -177,11 +178,14 @@ export function CheckoutSuccessPage() {
   const queryClient = useQueryClient()
   const order = query.data
   const paid = order?.status === 'paid'
+  const retake = order ? isRetakeFeeOrder(order) : false
 
   useEffect(() => {
     if (!paid) return
-    cartActions.removeMany(order.items.map((i) => i.courseId))
-    cartActions.setCoupon('')
+    if (!isRetakeFeeOrder(order)) {
+      cartActions.removeMany(order.items.map((i) => i.courseId))
+      cartActions.setCoupon('')
+    }
     // New courses and the orders list.
     queryClient.invalidateQueries({ queryKey: ['student'] })
     queryClient.invalidateQueries({ queryKey: ['orders'], exact: true })
@@ -213,9 +217,13 @@ export function CheckoutSuccessPage() {
         }
         text={
           order.status === 'processing' || gaveUp
-            ? t(
-                'Some payment methods take a little longer. We’ll email you as soon as it’s confirmed, and your courses will appear under My courses.',
-              )
+            ? retake
+              ? t(
+                  'Some payment methods take a little longer. We’ll email you as soon as it’s confirmed, and your retake will unlock.',
+                )
+              : t(
+                  'Some payment methods take a little longer. We’ll email you as soon as it’s confirmed, and your courses will appear under My courses.',
+                )
             : t('This usually takes a few seconds. Please don’t close this page.')
         }
         spinning={!gaveUp && order.status === 'pending'}
@@ -234,10 +242,14 @@ export function CheckoutSuccessPage() {
         <h1 className="text-2xl font-semibold">{t('The payment didn’t go through')}</h1>
         <p className="text-muted-foreground">
           {order.failureReason ?? t('Nothing was charged.')}{' '}
-          {t('Your cart is still saved, so you can try again.')}
+          {retake ? t('You can try again.') : t('Your cart is still saved, so you can try again.')}
         </p>
         <Button asChild>
-          <Link to="/cart">{t('Back to cart')}</Link>
+          {retake ? (
+            <Link to={orderItemPath(order.items[0])}>{t('Back to the assessment')}</Link>
+          ) : (
+            <Link to="/cart">{t('Back to cart')}</Link>
+          )}
         </Button>
       </div>
     )
@@ -247,11 +259,20 @@ export function CheckoutSuccessPage() {
     <div className="mx-auto grid max-w-2xl gap-6">
       <div className="grid justify-items-center gap-2 pt-4 text-center" role="status">
         <CheckCircle2 className="size-12 text-success" aria-hidden="true" />
-        <h1 className="text-2xl font-semibold">{t('You’re enrolled!')}</h1>
+        <h1 className="text-2xl font-semibold">
+          {retake ? t('Your retake is unlocked') : t('You’re enrolled!')}
+        </h1>
         <p className="text-muted-foreground">
-          {t('Order {number} is complete. A confirmation email is on its way.', {
-            number: order.number,
-          })}
+          {retake
+            ? t(
+                'Order {number} is paid and a receipt is on its way. You can start your retake now.',
+                {
+                  number: order.number,
+                },
+              )
+            : t('Order {number} is complete. A confirmation email is on its way.', {
+                number: order.number,
+              })}
         </p>
       </div>
       <ul className="grid gap-2">
@@ -262,7 +283,9 @@ export function CheckoutSuccessPage() {
           >
             <span className="min-w-0 flex-1 font-medium wrap-anywhere">{i.title}</span>
             <Button asChild>
-              <Link to={`/courses/${i.courseId}`}>{t('Start learning')}</Link>
+              <Link to={orderItemPath(i)}>
+                {i.purpose === 'retake_fee' ? t('Start retake') : t('Start learning')}
+              </Link>
             </Button>
           </li>
         ))}
@@ -404,7 +427,7 @@ export function OrderPage() {
           {order.items.map((i) => (
             <li key={i.courseId}>
               <Button asChild variant="link" className="h-auto p-0">
-                <Link to={`/courses/${i.courseId}`}>{t('Go to {title}', { title: i.title })}</Link>
+                <Link to={orderItemPath(i)}>{t('Go to {title}', { title: i.title })}</Link>
               </Button>
             </li>
           ))}

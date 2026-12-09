@@ -5,6 +5,7 @@ import {
   attemptsLeftText,
   daysLeft,
   eligibilityForStudent,
+  retakeDeadlineText,
   lessonsSummary,
 } from './remaining'
 
@@ -81,5 +82,29 @@ describe('lessons and assessments', () => {
     expect(eligibilityForStudent({ status: 'locked' }, day)).toBe(
       'Opens when you finish the lessons',
     )
+  })
+})
+
+describe('retakeDeadlineText', () => {
+  const day = (iso) => iso.slice(0, 10)
+  it('shows the deadline while a retake is still to come', () => {
+    const e = { retakeDeadline: '2026-12-20T10:00:00Z' }
+    expect(retakeDeadlineText({ ...e, status: 'retake_available' }, day)).toBe(
+      'Retake by 2026-12-20',
+    )
+    expect(retakeDeadlineText({ ...e, status: 'fee_required' }, day)).toBe('Retake by 2026-12-20')
+    expect(retakeDeadlineText({ ...e, status: 'waiting' }, day)).toBe('Retake by 2026-12-20')
+  })
+  it('shows nothing without a deadline or once it no longer matters', () => {
+    expect(retakeDeadlineText({ status: 'retake_available', retakeDeadline: null }, day)).toBeNull()
+    expect(
+      retakeDeadlineText({ status: 'passed', retakeDeadline: '2026-12-20T10:00:00Z' }, day),
+    ).toBeNull()
+    expect(
+      retakeDeadlineText(
+        { status: 'deadline_passed', retakeDeadline: '2026-12-20T10:00:00Z' },
+        day,
+      ),
+    ).toBeNull()
   })
 })

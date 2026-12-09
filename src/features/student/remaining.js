@@ -145,10 +145,24 @@ export function eligibilityForStudent(e, formatDay) {
     case 'deadline_passed':
       return t('The retake period ended {day}', { day: formatDay(e.retakeDeadline) })
     case 'fee_required':
-      return t('A retake fee is needed. Pay 3D Golf to unlock your retake')
+      return t('A retake fee is needed to unlock your retake')
     case 'no_access':
       return t('Your access to this course has ended')
     default:
       return t('Not open at the moment')
   }
+}
+
+/** Statuses where a retake is still to come, so its deadline matters. */
+const BEFORE_RETAKE = new Set(['retake_available', 'waiting', 'fee_required'])
+
+/**
+ * "Retake by {day}" while a retake is still possible and has a deadline, otherwise null.
+ * @param {{ status: string, retakeDeadline?: string | null }} e eligibility
+ * @param {(iso: string) => string} formatDay
+ * @returns {string | null}
+ */
+export function retakeDeadlineText(e, formatDay) {
+  if (!e.retakeDeadline || !BEFORE_RETAKE.has(e.status)) return null
+  return t('Retake by {day}', { day: formatDay(e.retakeDeadline) })
 }

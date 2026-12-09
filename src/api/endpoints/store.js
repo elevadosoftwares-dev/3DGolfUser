@@ -84,6 +84,15 @@ export const quoteCart = (body) => http.post('/api/app/checkout/quote', body).th
  */
 export const startCheckout = (body) => http.post('/api/app/checkout', body).then((r) => r.data)
 
+/**
+ * Pays the fee for the next retake of an assessment: returns the Stripe Checkout URL, or
+ * `status: 'paid'` straight away when payments run in test mode.
+ * @param {{ courseId: string, assessmentId: string }} body
+ * @returns {Promise<{ orderId: string, status: string, checkoutUrl: string | null }>}
+ */
+export const startRetakeFeeCheckout = (body) =>
+  http.post('/api/app/checkout/retake-fee', body).then((r) => r.data)
+
 export const listOrders = () => http.get('/api/app/orders').then((r) => r.data)
 
 /** @param {string} id */
