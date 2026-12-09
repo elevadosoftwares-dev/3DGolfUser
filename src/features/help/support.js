@@ -66,5 +66,7 @@ export function draftFromParams(params) {
   const category = CATEGORY_CHOICES.some((c) => c.value === topic) ? topic : ''
   const dataRequest =
     category === 'data_request' && DATA_REQUEST_CHOICES.some((c) => c.value === data) ? data : ''
-  return { category, dataRequest, courseId: course ?? '', subject: '', message: '' }
+  // A short subject can be prefilled from a link (e.g. "Refund for order ORD-1042").
+  const subject = (params.get('subject') ?? '').trim().slice(0, 200)
+  return { category, dataRequest, courseId: course ?? '', subject, message: '' }
 }

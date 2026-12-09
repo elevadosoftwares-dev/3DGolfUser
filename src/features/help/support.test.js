@@ -14,6 +14,15 @@ describe('draftFromParams', () => {
   it('only keeps the data request for data topics', () => {
     expect(draftFromParams(new URLSearchParams('topic=course&data=export')).dataRequest).toBe('')
   })
+  it('prefills a subject from the address', () => {
+    const d = draftFromParams(
+      new URLSearchParams('topic=payment&subject=Refund%20for%20order%20ORD-1042'),
+    )
+    expect(d).toMatchObject({ category: 'payment', subject: 'Refund for order ORD-1042' })
+    expect(draftFromParams(new URLSearchParams(`subject=${'x'.repeat(300)}`)).subject).toHaveLength(
+      200,
+    )
+  })
 })
 
 describe('topicLabel', () => {

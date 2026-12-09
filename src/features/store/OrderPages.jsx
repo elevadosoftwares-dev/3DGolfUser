@@ -378,6 +378,59 @@ export function OrdersPage() {
   )
 }
 
+/**
+ * Refund status of an order and where to read the refund policy or ask for a refund.
+ * @param {{ order: import('@/api/endpoints/store').Order }} props
+ */
+function RefundInfo({ order }) {
+  const money = (minor) => formatMoney(minor, order.currency)
+  const ask = new URLSearchParams({
+    topic: 'payment',
+    subject: t('Refund for order {number}', { number: order.number }),
+  })
+  return (
+    <section aria-labelledby="refunds" className="grid gap-2 rounded-xl border bg-card p-4 text-sm">
+      <h2 id="refunds" className="text-base font-semibold">
+        {t('Refunds')}
+      </h2>
+      {order.refundedMinor > 0 && (
+        <p role="status">
+          {order.status === 'refunded'
+            ? t('This order was refunded in full ({amount}).', {
+                amount: money(order.refundedMinor),
+              })
+            : t('{amount} of this order was refunded.', {
+                amount: money(order.refundedMinor),
+              })}{' '}
+          {order.refundedAt && (
+            <>
+              {t('Last refund:')} <FormattedDate value={order.refundedAt} />.{' '}
+            </>
+          )}
+          {t('Refunds go back to the card you paid with; banks usually take 5–10 business days.')}
+        </p>
+      )}
+      <p className="text-muted-foreground">
+        {t('Read our {policy} to see when you can get your money back.', {
+          policy: (
+            <Link
+              to="/legal/refund-policy"
+              className="text-primary underline-offset-4 hover:underline"
+            >
+              {t('refund policy')}
+            </Link>
+          ),
+        })}
+      </p>
+      {order.status !== 'refunded' && (
+        <Button asChild variant="outline" size="sm" className="w-fit">
+          <Link to={`/help/new?${ask}`}>{t('Ask about a refund')}</Link>
+        </Button>
+      )}
+    </section>
+  )
+}
+
 /** One order (`/orders/:orderId`). */
 export function OrderPage() {
   const { orderId } = useParams()
@@ -433,6 +486,7 @@ export function OrderPage() {
           ))}
         </ul>
       )}
+      {HAS_RECEIPT.has(order.status) && order.totalMinor > 0 && <RefundInfo order={order} />}
     </div>
   )
 }

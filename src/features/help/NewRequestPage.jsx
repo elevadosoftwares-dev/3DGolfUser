@@ -51,7 +51,7 @@ export function NewRequestPage() {
   const courseList = courses.data?.data ?? []
   const [draft, setDraft] = useState(() => {
     const d = draftFromParams(params)
-    return { ...d, subject: d.dataRequest ? DATA_SUBJECTS[d.dataRequest] : '' }
+    return { ...d, subject: d.dataRequest ? DATA_SUBJECTS[d.dataRequest] : d.subject }
   })
   const [errors, setErrors] = useState(/** @type {Record<string, string>} */ ({}))
   const set = (key, value) => setDraft((d) => ({ ...d, [key]: value }))

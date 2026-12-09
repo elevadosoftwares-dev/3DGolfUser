@@ -322,6 +322,28 @@ export function CartPage() {
                   {t('Online payments aren’t available right now.')}
                 </p>
               )}
+              {total > 0 && (
+                <p className="text-xs text-muted-foreground">
+                  {t('By checking out you agree to our {terms} and {refund}.', {
+                    terms: (
+                      <Link
+                        to="/legal/terms"
+                        className="underline underline-offset-4 hover:text-foreground"
+                      >
+                        {t('terms')}
+                      </Link>
+                    ),
+                    refund: (
+                      <Link
+                        to="/legal/refund-policy"
+                        className="underline underline-offset-4 hover:text-foreground"
+                      >
+                        {t('refund policy')}
+                      </Link>
+                    ),
+                  })}
+                </p>
+              )}
               {quote.data?.testMode && total > 0 && (
                 <p className="rounded-md bg-warning-soft px-3 py-2 text-sm text-warning">
                   {t('Test mode: no card is charged. Checkout completes the order straight away.')}
