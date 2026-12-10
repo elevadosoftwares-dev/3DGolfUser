@@ -4,6 +4,7 @@ import {
   choices,
   getLanguage,
   hasDictionary,
+  displayLocale,
   intlLocale,
   labels,
   registerDictionary,
@@ -50,9 +51,16 @@ describe('t', () => {
     registerDictionary('hi', { 'Log in': 'लॉग इन' })
     setLanguage('hi')
     expect(getLanguage()).toBe('hi')
-    expect(intlLocale()).toBe('hi')
+    // Hindi follows Indian conventions; a language without a mapping uses its own code.
+    expect(intlLocale()).toBe('hi-IN')
     expect(t('Log in')).toBe('लॉग इन')
     expect(t('Order {number}', { number: '7' })).toBe('Order 7')
+    registerDictionary('fr', { 'Log in': 'Se connecter' })
+    setLanguage('fr')
+    expect(intlLocale()).toBe('fr')
+    expect(displayLocale()).toBe('fr')
+    setLanguage('en')
+    expect(displayLocale()).toBeUndefined()
   })
 
   it('never replaces English', () => {

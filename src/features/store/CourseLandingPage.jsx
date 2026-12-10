@@ -1,4 +1,4 @@
-import { getLanguage, t } from '@/i18n'
+import { displayLocale, t } from '@/i18n'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
@@ -29,6 +29,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { Markdown } from '@/features/student/Markdown'
+import { PROTECTED_VIDEO } from '@/features/student/learn'
 import { cartActions, priceIn, useCart, useCurrency } from './cart'
 import { CoverFallback, CurrencySelect, PriceTag } from './components'
 import { formatAccess, formatDuration } from './format'
@@ -40,7 +41,7 @@ const TYPE_ICON = { video: Video, document: FileText, text: Type }
 function displayLanguage(code) {
   try {
     return (
-      new Intl.DisplayNames(getLanguage() === 'ta' ? 'ta' : undefined, { type: 'language' }).of(
+      new Intl.DisplayNames(displayLocale(), { type: 'language' }).of(
         code,
       ) ?? code
     )
@@ -76,6 +77,7 @@ function PreviewDialog({ slug, courseTitle, lessonId, onLessonChange, onClose })
           <div className="grid gap-4">
             {lesson.type === 'video' && lesson.video && (
               <video
+                {...PROTECTED_VIDEO}
                 key={lesson.id}
                 controls
                 autoPlay
@@ -446,7 +448,7 @@ export function CourseLandingPage() {
             <span>
               {t('Last updated')}{' '}
               {new Date(course.publishedAt).toLocaleDateString(
-                getLanguage() === 'ta' ? 'ta-IN' : undefined,
+                displayLocale(),
                 {
                   month: 'long',
                   year: 'numeric',

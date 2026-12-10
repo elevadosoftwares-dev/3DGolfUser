@@ -50,10 +50,16 @@ export function setLanguage(code) {
 export const getLanguage = () => current
 
 // Languages whose dates and numbers follow a particular country's conventions.
-const LOCALES = /** @type {Record<string, string>} */ ({ en: 'en-GB', ta: 'ta-IN' })
+const LOCALES = /** @type {Record<string, string>} */ ({ en: 'en-GB', ta: 'ta-IN', hi: 'hi-IN' })
 
-/** Locale for dates and numbers (e.g. Tamil uses Indian conventions). */
+/** Locale for dates and numbers (e.g. Tamil and Hindi use Indian conventions). */
 export const intlLocale = () => LOCALES[current] ?? current
+
+/**
+ * Locale for month names, numbers and language names shown to the student: the app
+ * language (Tamil, Hindi…), or undefined in English to keep the browser's own conventions.
+ */
+export const displayLocale = () => (current === 'en' ? undefined : intlLocale())
 
 const PLACEHOLDER = /\{(\w+)\}/g
 

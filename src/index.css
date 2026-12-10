@@ -98,3 +98,10 @@
     @apply font-heading tracking-tight;
   }
 }
+
+/* Lesson player: full screen goes through the app's own button (so the watermark stays
+   on screen); hide the browser's full-screen and download buttons where it allows. */
+.protected-video::-webkit-media-controls-fullscreen-button,
+.protected-video::-webkit-media-controls-download-button {
+  display: none;
+}

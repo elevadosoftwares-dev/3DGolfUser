@@ -3,7 +3,7 @@
  * @module lib/content
  */
 
-import { getLanguage, labels, t } from '@/i18n'
+import { displayLocale, labels, t } from '@/i18n'
 
 /**
  * Upload rules per file kind. The API checks the real file content; `accept` only filters
@@ -114,7 +114,7 @@ export function formatMoney(amountMinor, currency) {
   const digits = currencyDigits(currency)
   const value = amountMinor / 10 ** digits
   try {
-    return new Intl.NumberFormat(getLanguage() === 'ta' ? 'ta-IN' : undefined, {
+    return new Intl.NumberFormat(displayLocale(), {
       style: 'currency',
       currency,
     }).format(value)

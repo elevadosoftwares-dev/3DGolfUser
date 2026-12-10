@@ -4,10 +4,10 @@
  * @module lib/dates
  */
 
-import { getLanguage } from '@/i18n'
+import { displayLocale } from '@/i18n'
 
-/** Tamil uses Tamil month names; English keeps the browser's own conventions. */
-const uiLocale = () => (getLanguage() === 'ta' ? 'ta-IN' : undefined)
+/** Tamil and Hindi use their own month names; English keeps the browser's own conventions. */
+const uiLocale = () => displayLocale()
 
 const formatterCache = new Map()
 

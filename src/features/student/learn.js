@@ -122,3 +122,33 @@ export const ATTEMPT_STATUS = labels({
   pending_review: 'Being marked',
   graded: 'Marked',
 })
+
+/** Video attributes that hide the browser's download, picture-in-picture and cast options. */
+export const PROTECTED_VIDEO = {
+  controlsList: 'nodownload noremoteplayback',
+  disablePictureInPicture: true,
+  disableRemotePlayback: true,
+  onContextMenu: (/** @type {Event} */ e) => e.preventDefault(),
+}
+
+/**
+ * Milliseconds until a lesson's media link should be renewed: two minutes before it
+ * expires (never negative). Null when the link has no expiry.
+ * @param {string | null | undefined} expiresAt ISO time
+ * @param {number} [now] ms since epoch
+ */
+export function linkRenewDelay(expiresAt, now = Date.now()) {
+  if (!expiresAt) return null
+  const at = Date.parse(expiresAt)
+  if (Number.isNaN(at)) return null
+  return Math.max(0, at - 2 * 60_000 - now)
+}
+
+/** Corners the watermark moves between, so it can't simply be cropped out. */
+export const WATERMARK_SPOTS = [
+  'top-3 left-3',
+  'top-3 right-14',
+  'bottom-16 right-3',
+  'bottom-16 left-3',
+  'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2',
+]

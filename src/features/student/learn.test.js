@@ -4,6 +4,7 @@ import {
   defaultCaption,
   formatClock,
   isAnswered,
+  linkRenewDelay,
   placeAssessments,
   scoreText,
   shouldSavePosition,
@@ -80,5 +81,20 @@ describe('student player helpers', () => {
     expect(scoreText({ scorePercent: 100, scorePoints: 1, maxPoints: 1 })).toBe(
       '100% · 1 of 1 point',
     )
+  })
+})
+
+describe('linkRenewDelay', () => {
+  const now = Date.parse('2026-12-10T10:00:00Z')
+  it('renews two minutes before expiry', () => {
+    expect(linkRenewDelay('2026-12-10T10:30:00Z', now)).toBe(28 * 60_000)
+  })
+  it('renews straight away when nearly or already expired', () => {
+    expect(linkRenewDelay('2026-12-10T10:01:00Z', now)).toBe(0)
+    expect(linkRenewDelay('2026-12-10T09:00:00Z', now)).toBe(0)
+  })
+  it('returns null without a usable expiry', () => {
+    expect(linkRenewDelay(null, now)).toBeNull()
+    expect(linkRenewDelay('soon', now)).toBeNull()
   })
 })
