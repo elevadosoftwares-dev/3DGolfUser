@@ -28,6 +28,25 @@ import { shareLinks, verifyUrlFor } from './share'
  * Share a certificate's public verification page.
  * @param {{ certificate: any }} props
  */
+/**
+ * Copies text to the clipboard. The Clipboard API only exists on HTTPS (and localhost),
+ * so on a plain-HTTP site it falls back to selecting a hidden text box and copying that.
+ * @param {string} text
+ */
+async function copyText(text) {
+  if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text)
+  const box = document.createElement('textarea')
+  box.value = text
+  box.setAttribute('readonly', '')
+  box.style.position = 'fixed'
+  box.style.opacity = '0'
+  document.body.appendChild(box)
+  box.select()
+  const ok = document.execCommand('copy')
+  box.remove()
+  if (!ok) throw new Error('Copy failed')
+}
+
 function ShareMenu({ certificate }) {
   const [copied, setCopied] = useState(false)
   const url = verifyUrlFor(certificate)
@@ -35,7 +54,7 @@ function ShareMenu({ certificate }) {
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(url)
+      await copyText(url)
       setCopied(true)
       toast.success(t('Link copied'))
       setTimeout(() => setCopied(false), 2000)
