@@ -63,10 +63,13 @@ export function placeAssessments(modules, assessments) {
 
 /**
  * Whether a question has an answer worth sending.
- * @param {{ optionIds?: string[], text?: string | null } | null | undefined} answer
+ * @param {{ optionIds?: string[], text?: string | null, files?: object[] } | null | undefined} answer
+ * @param {{ type?: string }} [question]
  */
-export function isAnswered(answer) {
+export function isAnswered(answer, question) {
   if (!answer) return false
+  // Evidence questions count once a photo or video is uploaded (a note alone scores 0).
+  if (question?.type === 'upload') return (answer.files?.length ?? 0) > 0
   return (answer.optionIds?.length ?? 0) > 0 || Boolean(answer.text?.trim())
 }
 

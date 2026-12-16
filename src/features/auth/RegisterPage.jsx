@@ -25,25 +25,40 @@ import { useLanguages } from '@/features/account/hooks'
 import { rememberLanguageChosenForEmail } from '@/features/account/languageChoice'
 import { mapApiError } from '@/lib/formErrors'
 import { emailSchema, nameSchema, passwordSchema } from '@/lib/schemas'
+import { profileFields, profilePayload, withProfessionRule } from '@/lib/profile'
+import { ProfileFields } from '@/features/account/ProfileFields'
 import { AuthLayout } from './AuthLayout'
 
-const schema = z
-  .object({
-    firstName: nameSchema('first name'),
-    lastName: nameSchema('last name'),
-    email: emailSchema,
-    password: passwordSchema,
-    confirmPassword: z.string(),
-    languageCode: z.string().optional(),
-    acceptTerms: z.boolean().refine((v) => v, 'You must accept the terms and privacy policy'),
-    marketingConsent: z.boolean(),
-  })
-  .refine((v) => v.password === v.confirmPassword, {
-    message: 'Passwords do not match',
-    path: ['confirmPassword'],
-  })
+const schema = withProfessionRule(
+  z
+    .object({
+      firstName: nameSchema('first name'),
+      lastName: nameSchema('last name'),
+      email: emailSchema,
+      password: passwordSchema,
+      confirmPassword: z.string(),
+      ...profileFields,
+      languageCode: z.string().optional(),
+      acceptTerms: z.boolean().refine((v) => v, 'You must accept the terms and privacy policy'),
+      marketingConsent: z.boolean(),
+    })
+    .refine((v) => v.password === v.confirmPassword, {
+      message: 'Passwords do not match',
+      path: ['confirmPassword'],
+    }),
+)
 
-const FIELDS = ['firstName', 'lastName', 'email', 'password', 'languageCode', 'acceptTerms']
+const FIELDS = [
+  'firstName',
+  'lastName',
+  'email',
+  'password',
+  'country',
+  'profession',
+  'professionOther',
+  'languageCode',
+  'acceptTerms',
+]
 
 const browserTimeZone = () => {
   try {
@@ -86,6 +101,9 @@ export function RegisterPage() {
       email: '',
       password: '',
       confirmPassword: '',
+      country: '',
+      profession: '',
+      professionOther: '',
       languageCode: undefined,
       acceptTerms: false,
       marketingConsent: false,
@@ -99,11 +117,19 @@ export function RegisterPage() {
     ? visitorLanguage
     : (languageOptions.find((l) => l.isDefault)?.code ?? languageOptions[0]?.code)
 
-  const onSubmit = async ({ confirmPassword: _confirm, languageCode, ...values }) => {
+  const onSubmit = async ({
+    confirmPassword: _confirm,
+    languageCode,
+    country,
+    profession,
+    professionOther,
+    ...values
+  }) => {
     setFormError(null)
     try {
       await studentAuth.register({
         ...values,
+        ...profilePayload({ country, profession, professionOther }),
         acceptTerms: true,
         languageCode: languageCode || defaultLanguage,
         timezone: browserTimeZone(),
@@ -167,6 +193,8 @@ export function RegisterPage() {
         >
           <PasswordInput autoComplete="new-password" {...register('confirmPassword')} />
         </FormField>
+
+        <ProfileFields control={control} register={register} errors={errors} idPrefix="register" />
 
         {languageOptions.length > 1 && (
           <FormField

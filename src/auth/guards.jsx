@@ -2,6 +2,7 @@ import { t } from '@/i18n'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { FullPageLoader } from '@/components/FullPageLoader'
 import { BootErrorPage } from '@/features/errors/BootErrorPage'
+import { CompleteProfilePage } from '@/features/account/CompleteProfilePage'
 import { useAuth, useMe } from './authContext'
 import { loginUrl, safeNext } from './redirects'
 
@@ -18,6 +19,8 @@ export function RequireAuth() {
     return <Navigate to={loginUrl(next, endReason)} replace />
   }
   if (!me) return <FullPageLoader />
+  // Country and profession are required: ask for them before anything else.
+  if (me.role === 'student' && me.profileComplete === false) return <CompleteProfilePage me={me} />
   return <Outlet />
 }
 

@@ -13,6 +13,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
+import { EvidenceFiles, EvidenceInput } from './EvidenceAnswer'
 import { STUDENT_KEY, useRefreshStudent, useStudentAttempt } from './hooks'
 import { formatClock, isAnswered, scoreText, timeLeftText } from './learn'
 import { Markdown } from './Markdown'
@@ -66,12 +67,26 @@ function SaveNote({ state }) {
  * @param {object} props.question
  * @param {number} props.index
  * @param {number} props.total
- * @param {{ optionIds: string[], text: string }} props.answer
+ * @param {{ optionIds: string[], text: string, files: object[] }} props.answer
  * @param {(answer: { optionIds?: string[], text?: string }, options?: { debounce?: boolean }) => void} props.onAnswer
+ * @param {(files: object[]) => void} props.onFilesChange
+ * @param {(error: object) => boolean} props.onClosed
+ * @param {string} props.attemptId
  * @param {object} [props.saveState]
  * @param {boolean} props.disabled
  */
-function QuestionInput({ question: q, index, total, answer, onAnswer, saveState, disabled }) {
+function QuestionInput({
+  question: q,
+  index,
+  total,
+  answer,
+  onAnswer,
+  onFilesChange,
+  onClosed,
+  attemptId,
+  saveState,
+  disabled,
+}) {
   const legendId = `q-${q.id}`
   const name = `answer-${q.id}`
   return (
@@ -88,7 +103,26 @@ function QuestionInput({ question: q, index, total, answer, onAnswer, saveState,
         </span>
         <Markdown className="font-medium">{q.prompt}</Markdown>
       </div>
-      {q.type === 'text' ? (
+      {q.type === 'upload' ? (
+        <div className="grid gap-3">
+          <EvidenceInput
+            attemptId={attemptId}
+            question={q}
+            files={answer.files}
+            onFilesChange={onFilesChange}
+            onClosed={onClosed}
+          />
+          <Textarea
+            rows={3}
+            maxLength={10000}
+            aria-label={t('Note for the marker (optional)')}
+            value={answer.text}
+            onChange={(e) => onAnswer({ text: e.target.value }, { debounce: true })}
+            onBlur={(e) => onAnswer({ text: e.target.value })}
+            placeholder={t('Note for the marker (optional)')}
+          />
+        </div>
+      ) : q.type === 'text' ? (
         <Textarea
           rows={5}
           maxLength={10000}
@@ -151,7 +185,11 @@ function TakingView({ attempt, readAt, backTo }) {
     Object.fromEntries(
       attempt.questions.map((q) => [
         q.id,
-        { optionIds: q.answer?.optionIds ?? [], text: q.answer?.text ?? '' },
+        {
+          optionIds: q.answer?.optionIds ?? [],
+          text: q.answer?.text ?? '',
+          files: q.answer?.files ?? [],
+        },
       ]),
     ),
   )
@@ -167,6 +205,16 @@ function TakingView({ attempt, readAt, backTo }) {
   const reload = () =>
     queryClient.invalidateQueries({ queryKey: [...STUDENT_KEY, 'attempt', attempt.id] })
 
+  /** True (after reloading) when the attempt was closed meanwhile: time ran out or submitted elsewhere. */
+  const onClosed = (apiError) => {
+    if (!CLOSED.includes(apiError.code)) return false
+    closed.current = true
+    toast.info(t(apiError.message))
+    reload()
+    refreshStudent()
+    return true
+  }
+
   /** Sends one question's answer after any earlier save of the same question. */
   const send = (questionId, body) => {
     setSaveStates((s) => ({ ...s, [questionId]: { status: 'saving' } }))
@@ -175,13 +223,7 @@ function TakingView({ attempt, readAt, backTo }) {
         () => setSaveStates((s) => ({ ...s, [questionId]: { status: 'saved' } })),
         (error) => {
           const apiError = toApiError(error)
-          if (CLOSED.includes(apiError.code)) {
-            closed.current = true
-            toast.info(t(apiError.message))
-            reload()
-            refreshStudent()
-            return
-          }
+          if (onClosed(apiError)) return
           setSaveStates((s) => ({
             ...s,
             [questionId]: { status: 'error', message: apiError.message },
@@ -202,7 +244,10 @@ function TakingView({ attempt, readAt, backTo }) {
   const onAnswer = (question, change, { debounce = false } = {}) => {
     const next = { ...answers[question.id], ...change }
     setAnswers((a) => ({ ...a, [question.id]: next }))
-    const body = question.type === 'text' ? { text: next.text } : { optionIds: next.optionIds }
+    const body =
+      question.type === 'text' || question.type === 'upload'
+        ? { text: next.text }
+        : { optionIds: next.optionIds }
     if (debounce) {
       pending.current[question.id] = body
       clearTimeout(timers.current[question.id])
@@ -213,7 +258,7 @@ function TakingView({ attempt, readAt, backTo }) {
     }
   }
 
-  const answered = attempt.questions.filter((q) => isAnswered(answers[q.id])).length
+  const answered = attempt.questions.filter((q) => isAnswered(answers[q.id], q)).length
   const unanswered = attempt.questions.length - answered
 
   const submit = async () => {
@@ -297,6 +342,9 @@ function TakingView({ attempt, readAt, backTo }) {
           total={attempt.questions.length}
           answer={answers[q.id]}
           onAnswer={(change, options) => onAnswer(q, change, options)}
+          onFilesChange={(files) => setAnswers((a) => ({ ...a, [q.id]: { ...a[q.id], files } }))}
+          onClosed={onClosed}
+          attemptId={attempt.id}
           saveState={saveStates[q.id]}
           disabled={submitting || remaining === 0}
         />
@@ -383,7 +431,21 @@ function QuestionResult({ question: q, index }) {
         </Badge>
       </div>
       <Markdown className="font-medium">{q.prompt}</Markdown>
-      {q.type === 'text' ? (
+      {q.type === 'upload' ? (
+        <div className="grid gap-2">
+          <span className="text-xs text-muted-foreground">{t('Your photos and videos')}</span>
+          {q.answer?.files?.length ? (
+            <EvidenceFiles files={q.answer.files} />
+          ) : (
+            <p className="text-sm text-muted-foreground">{t('No files uploaded')}</p>
+          )}
+          {q.answer?.text && (
+            <p className="rounded-lg bg-muted/50 p-3 text-sm whitespace-pre-wrap wrap-anywhere">
+              {q.answer.text}
+            </p>
+          )}
+        </div>
+      ) : q.type === 'text' ? (
         <div className="grid gap-1">
           <span className="text-xs text-muted-foreground">{t('Your answer')}</span>
           <p className="rounded-lg bg-muted/50 p-3 text-sm whitespace-pre-wrap wrap-anywhere">

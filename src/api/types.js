@@ -14,6 +14,10 @@
  * @property {string} firstName
  * @property {string} lastName
  * @property {string | null} phone
+ * @property {string | null} country ISO 3166-1 alpha-2 code, e.g. `IN`
+ * @property {string | null} profession key, e.g. `golf_coach` (see lib/profile)
+ * @property {string | null} professionOther the student's own words when profession is `other`
+ * @property {boolean} profileComplete false for students without country or profession
  * @property {string | null} avatarUrl
  * @property {RoleName} role
  * @property {string} [roleLabel] display name of the role
@@ -32,6 +36,8 @@
  * @property {boolean} emailCourseUpdates
  * @property {boolean} emailAssessmentReminders
  * @property {boolean} emailCertificationNotices
+ * @property {boolean} emailNewCourses
+ * @property {boolean} emailLearningProgress
  */
 
 /**
@@ -439,7 +445,7 @@
 
 // ---------------------------------------------------------------- Phase 4: assessments
 
-/** @typedef {'single' | 'multiple' | 'true_false' | 'text'} QuestionType */
+/** @typedef {'single' | 'multiple' | 'true_false' | 'text' | 'upload'} QuestionType */
 /** @typedef {{ id: string, label: string, isCorrect: boolean }} QuestionOption */
 
 /**
@@ -748,7 +754,7 @@
  * @property {string} name
  * @property {string} description
  * @property {EmailCategory} category
- * @property {'email_course_updates' | 'email_assessment_reminders' | 'email_certification_notices' | null} preference student setting that turns it off
+ * @property {'email_course_updates' | 'email_assessment_reminders' | 'email_certification_notices' | 'email_new_courses' | 'email_learning_progress' | null} preference student setting that turns it off
  * @property {boolean} optional staff can switch it off
  * @property {boolean} sensitive contains a one-time link; text never shown in the log
  * @property {boolean} enabled

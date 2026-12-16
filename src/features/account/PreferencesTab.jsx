@@ -17,29 +17,48 @@ import { Switch } from '@/components/ui/switch'
 import { handleFormError } from '@/lib/formErrors'
 import { useLanguages, useUpdatePreferences } from './hooks'
 
+// Notification preferences: every email a student can turn on or off.
 const EMAIL_TOGGLES = [
   {
-    name: 'emailCourseUpdates',
+    name: 'emailNewCourses',
     get label() {
-      return t('Course updates')
+      return t('New courses')
     },
     get description() {
-      return t('Course announcements and updates.')
+      return t('Hear about new courses when they are published.')
+    },
+  },
+  {
+    name: 'emailLearningProgress',
+    get label() {
+      return t('Learning progress')
+    },
+    get description() {
+      return t('A weekly summary of your progress in each course.')
     },
   },
   {
     name: 'emailAssessmentReminders',
     get label() {
-      return t('Assessment reminders')
+      return t('Upcoming tasks')
     },
     get description() {
-      return t('Assessment and retake reminders.')
+      return t('Reminders about assessments, retakes and deadlines.')
+    },
+  },
+  {
+    name: 'emailCourseUpdates',
+    get label() {
+      return t('Important announcements')
+    },
+    get description() {
+      return t('Announcements and updates about your courses.')
     },
   },
   {
     name: 'emailCertificationNotices',
     get label() {
-      return t('Certification notices')
+      return t('Certificates')
     },
     get description() {
       return t('Certificate and renewal notices.')
@@ -190,8 +209,9 @@ function PreferencesForm({ preferences }) {
       </fieldset>
 
       <fieldset className="grid gap-4">
-        <legend className="mb-1 text-sm font-medium">{t('Email notifications')}</legend>
+        <legend className="mb-1 text-sm font-medium">{t('Notification preferences')}</legend>
         <p className="-mt-2 text-sm text-muted-foreground">
+          {t('Choose which emails you get. You can turn each one on or off at any time.')}{' '}
           {t('Account and security emails (password, email changes) are always sent.')}
         </p>
         {EMAIL_TOGGLES.map((t) => (
@@ -217,7 +237,7 @@ export function PreferencesTab() {
           <h2>{t('Preferences')}</h2>
         </CardTitle>
         <CardDescription>
-          {t('Language, time zone, captions and email notifications.')}
+          {t('Language, time zone, captions and notification preferences.')}
         </CardDescription>
       </CardHeader>
       <CardContent>{me && <PreferencesForm preferences={me.preferences} />}</CardContent>

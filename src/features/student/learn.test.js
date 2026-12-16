@@ -63,6 +63,8 @@ describe('student player helpers', () => {
     expect(isAnswered({ optionIds: ['x'] })).toBe(true)
     expect(isAnswered({ text: '  ' })).toBe(false)
     expect(isAnswered({ text: 'routine' })).toBe(true)
+    expect(isAnswered({ text: 'note', files: [] }, { type: 'upload' })).toBe(false)
+    expect(isAnswered({ text: '', files: [{ id: 'f' }] }, { type: 'upload' })).toBe(true)
   })
 
   it('saves the video position every 15 s and at the end', () => {

@@ -14,6 +14,8 @@ import { MEDIA_KINDS } from '@/lib/content'
 import { toastApiError } from '@/lib/formErrors'
 import { handleFormError } from '@/lib/formErrors'
 import { nameSchema, phoneSchema } from '@/lib/schemas'
+import { profileFields, withProfessionRule } from '@/lib/profile'
+import { ProfileFields } from './ProfileFields'
 import { useAvatar, useUpdateProfile } from './hooks'
 
 const MAX_AVATAR_BYTES = 10 * 1024 * 1024
@@ -92,21 +94,34 @@ function AvatarSection({ me }) {
   )
 }
 
-const schema = z.object({
-  firstName: nameSchema('first name'),
-  lastName: nameSchema('last name'),
-  phone: phoneSchema,
+const schema = withProfessionRule(
+  z.object({
+    firstName: nameSchema('first name'),
+    lastName: nameSchema('last name'),
+    phone: phoneSchema,
+    ...profileFields,
+  }),
+)
+
+const toForm = (me) => ({
+  firstName: me.firstName,
+  lastName: me.lastName,
+  phone: me.phone ?? '',
+  country: me.country ?? '',
+  profession: me.profession ?? '',
+  professionOther: me.professionOther ?? '',
 })
 
 /** @param {{ me: import('@/api/types').Me }} props */
 function ProfileForm({ me }) {
   const mutation = useUpdateProfile()
-  const original = { firstName: me.firstName, lastName: me.lastName, phone: me.phone ?? '' }
+  const original = toForm(me)
   const {
     register,
     handleSubmit,
     setError,
     reset,
+    control,
     formState: { errors },
   } = useForm({ resolver: zodResolver(schema), defaultValues: original })
 
@@ -114,20 +129,22 @@ function ProfileForm({ me }) {
     const changes = Object.fromEntries(
       Object.entries(values).filter(([key, value]) => original[key] !== value),
     )
+    // The description only matters for "Other".
+    if (values.profession !== 'other') delete changes.professionOther
+    else if (changes.profession) changes.professionOther = values.professionOther.trim()
     if (Object.keys(changes).length === 0) {
       toast.info(t('No changes to save'))
       return
     }
     try {
       const updated = await mutation.mutateAsync(changes)
-      reset({
-        firstName: updated.firstName,
-        lastName: updated.lastName,
-        phone: updated.phone ?? '',
-      })
+      reset(toForm(updated))
       toast.success(t('Profile updated'))
     } catch (error) {
-      handleFormError(error, { setError, fields: ['firstName', 'lastName', 'phone'] })
+      handleFormError(error, {
+        setError,
+        fields: ['firstName', 'lastName', 'phone', 'country', 'profession', 'professionOther'],
+      })
     }
   }
 
@@ -150,6 +167,7 @@ function ProfileForm({ me }) {
       >
         <Input type="tel" autoComplete="tel" {...register('phone')} />
       </FormField>
+      <ProfileFields control={control} register={register} errors={errors} />
       <FormField
         id="profile-email"
         label={t('Email')}
@@ -172,7 +190,9 @@ export function ProfileTab() {
         <CardTitle>
           <h2>{t('Profile')}</h2>
         </CardTitle>
-        <CardDescription>{t('Your photo, name and phone number.')}</CardDescription>
+        <CardDescription>
+          {t('Your photo, name, phone number, country and profession.')}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         {me && (
