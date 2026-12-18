@@ -32,7 +32,7 @@ export const COURSE_TOPICS = new Set([
 ])
 
 export const STATUS_LABEL = labels({
-  open: 'Waiting for our reply',
+  open: 'Waiting for reply',
   answered: 'We replied',
   resolved: 'Resolved',
 })

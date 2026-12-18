@@ -75,6 +75,14 @@ function CertificateRow({ certificate, formatDay }) {
       <div className="grid gap-2">
         {certificate.canDownload && <CertificateDownloadButton certificate={certificate} />}
         <RenewalRequest certificate={certificate} formatDay={formatDay} />
+        {certificate.renewal &&
+          (certificate.renewal.current || certificate.renewal.state === 'open') && (
+            <Button asChild variant="outline" className="w-full sm:w-fit">
+              <Link to="/certificates">
+                {certificate.renewal.current ? t('View renewal') : t('Renew certificate')}
+              </Link>
+            </Button>
+          )}
       </div>
     </div>
   )

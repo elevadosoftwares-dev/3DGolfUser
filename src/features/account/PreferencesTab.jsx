@@ -1,5 +1,5 @@
 import { t } from '@/i18n'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { useMe } from '@/auth/authContext'
 import { FormField, SubmitButton } from '@/components/form'
@@ -76,10 +76,21 @@ const LEARNING_TOGGLES = [
     },
   },
 ]
+// The main switch: off = none of the emails above are sent, whatever each one says.
+const MASTER_TOGGLE = {
+  name: 'emailNotifications',
+  get label() {
+    return t('Notifications')
+  },
+  get description() {
+    return t('Turn off to stop all of these emails. Turn on to choose which ones you get.')
+  },
+}
 const FIELDS = [
   'languageCode',
   'timezone',
   ...LEARNING_TOGGLES.map((t) => t.name),
+  MASTER_TOGGLE.name,
   ...EMAIL_TOGGLES.map((t) => t.name),
 ]
 
@@ -111,6 +122,14 @@ function ToggleRow({ control, name, label, description }) {
   )
 }
 
+/**
+ * Saved preferences with the main notifications switch filled in (on unless turned off).
+ * @param {import('@/api/types').Preferences} preferences
+ */
+function withDefaults(preferences) {
+  return { ...preferences, emailNotifications: preferences.emailNotifications !== false }
+}
+
 /** @param {{ preferences: import('@/api/types').Preferences }} props */
 function PreferencesForm({ preferences }) {
   const languages = useLanguages()
@@ -121,16 +140,20 @@ function PreferencesForm({ preferences }) {
     setError,
     reset,
     formState: { errors, isDirty },
-  } = useForm({ defaultValues: preferences })
+  } = useForm({ defaultValues: withDefaults(preferences) })
+  const notificationsOn = useWatch({ control, name: MASTER_TOGGLE.name })
 
   const onSubmit = async (values) => {
     const changes = Object.fromEntries(
-      FIELDS.filter((key) => values[key] !== preferences[key]).map((key) => [key, values[key]]),
+      FIELDS.filter((key) => values[key] !== withDefaults(preferences)[key]).map((key) => [
+        key,
+        values[key],
+      ]),
     )
     if (Object.keys(changes).length === 0) return
     try {
       const updated = await mutation.mutateAsync(changes)
-      reset(updated)
+      reset(withDefaults(updated))
       toast.success(t('Preferences saved'))
     } catch (error) {
       handleFormError(error, {
@@ -214,9 +237,18 @@ function PreferencesForm({ preferences }) {
           {t('Choose which emails you get. You can turn each one on or off at any time.')}{' '}
           {t('Account and security emails (password, email changes) are always sent.')}
         </p>
-        {EMAIL_TOGGLES.map((t) => (
-          <ToggleRow key={t.name} control={control} {...t} />
-        ))}
+        <ToggleRow control={control} {...MASTER_TOGGLE} />
+        {notificationsOn ? (
+          <div className="grid gap-4 border-l-2 pl-3 sm:pl-4">
+            {EMAIL_TOGGLES.map((t) => (
+              <ToggleRow key={t.name} control={control} {...t} />
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground" role="status">
+            {t('Notifications are off. You will not get any of these emails.')}
+          </p>
+        )}
       </fieldset>
 
       <div>

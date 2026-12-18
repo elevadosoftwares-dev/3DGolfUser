@@ -23,6 +23,7 @@ import {
 } from '@/features/student/StudentCertificate'
 import { DATE_ONLY, formatDate } from '@/lib/dates'
 import { shareLinks, verifyUrlFor } from './share'
+import { CertificateRenewal } from './CertificateRenewal'
 
 /**
  * Share a certificate's public verification page.
@@ -141,6 +142,7 @@ function CertificateCard({ certificate, formatDay }) {
         </div>
       )}
       <RenewalRequest certificate={certificate} formatDay={formatDay} />
+      <CertificateRenewal certificate={certificate} formatDay={formatDay} />
       {certificate.status !== 'revoked' && <VerifyLink certificate={certificate} />}
     </article>
   )

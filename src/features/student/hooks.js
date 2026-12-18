@@ -135,3 +135,22 @@ export function useRequestRenewal() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: STUDENT_KEY }),
   })
 }
+
+/** Starts renewing a certificate with one of its renewal options (or switches option). */
+export function useStartRenewal() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, optionId }) =>
+      studentRequest('post', `/api/app/certificates/${id}/renewal`, { optionId }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: STUDENT_KEY }),
+  })
+}
+
+/** Stops the renewal in progress. */
+export function useCancelRenewal() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id }) => studentRequest('delete', `/api/app/certificates/${id}/renewal`),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: STUDENT_KEY }),
+  })
+}

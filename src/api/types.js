@@ -38,6 +38,7 @@
  * @property {boolean} emailCertificationNotices
  * @property {boolean} emailNewCourses
  * @property {boolean} emailLearningProgress
+ * @property {boolean} [emailNotifications] main switch: false = none of the optional emails
  */
 
 /**
